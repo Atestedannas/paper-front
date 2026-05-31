@@ -14,6 +14,23 @@ export default defineConfig(({ mode }) => {
         '@': resolve(__dirname, 'src')
       }
     },
+    build: {
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined
+            if (id.includes('vue') || id.includes('pinia') || id.includes('vue-router')) return 'vendor-vue'
+            if (id.includes('element-plus') || id.includes('@element-plus')) return 'vendor-element'
+            if (id.includes('pdfjs-dist')) return 'vendor-pdf'
+            if (id.includes('docx-preview')) return 'vendor-docx'
+            if (id.includes('@wangeditor')) return 'vendor-editor'
+            if (id.includes('lodash-es')) return 'vendor-utils'
+            return 'vendor'
+          }
+        }
+      }
+    },
     server: {
       port: 5173,
       proxy: {
