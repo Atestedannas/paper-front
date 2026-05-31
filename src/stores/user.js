@@ -65,10 +65,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       const profile = await getProfile()
       user.value = profile
-      
-      // 加载用户权限
-      await loadUserPermissions()
-      
+
       return profile
     } catch (error) {
       console.error('获取用户信息失败:', error)

@@ -386,7 +386,14 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  if (to.matched.some((record) => record.meta.requiresAdmin) && !userStore.isAdmin) {
+  const requiresAdmin = to.matched.some((record) => record.meta.requiresAdmin)
+
+  if (!requiresAdmin) {
+    next()
+    return
+  }
+
+  if (requiresAdmin && !userStore.isAdmin) {
     next({ path: '/dashboard', query: { error: 'admin_required' } })
     return
   }
@@ -398,9 +405,7 @@ router.beforeEach(async (to, from, next) => {
   }
 
   // 查找最后一个管理员路由记录
-  const adminRouteRecord = to.matched.find((record) => record.meta?.requiresAdmin)
-    ? to.matched[to.matched.length - 1]
-    : null
+  const adminRouteRecord = to.matched[to.matched.length - 1]
 
   // 权限检查（仅当路由有权限要求时才检查）
   const requiredPermission = adminRouteRecord ? getRouteRequiredPermissions(adminRouteRecord.meta) : null

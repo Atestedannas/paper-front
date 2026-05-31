@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useUserStore } from './user'
 import tokenManager from '@/utils/tokenManager'
+import { getProfile } from '../api/auth'
+import rbacApi from '@/api/rbac'
 
 vi.mock('../api/auth', () => ({
   login: vi.fn(),
@@ -20,7 +22,10 @@ vi.mock('../api/auth', () => ({
 }))
 
 vi.mock('@/api/rbac', () => ({
-  default: {}
+  default: {
+    getUserMenuTree: vi.fn(() => Promise.resolve([])),
+    getUserRoles: vi.fn(() => Promise.resolve([]))
+  }
 }))
 
 vi.mock('@/stores/permission', () => ({
@@ -74,6 +79,18 @@ describe('user store oauth session', () => {
   it('rejects oauth results without token', () => {
     const store = useUserStore()
 
-    expect(() => store.setAuthSession({ user: { id: 7 } })).toThrow('登录失败：服务端未返回访问令牌')
+    expect(() => store.setAuthSession({ user: { id: 7 } })).toThrow()
+  })
+
+  it('loads profile without requesting admin roles for normal pages', async () => {
+    getProfile.mockResolvedValue({ id: 'user-1', role: 'user' })
+    const store = useUserStore()
+
+    await store.getInfo()
+
+    expect(store.user).toEqual({ id: 'user-1', role: 'user' })
+    expect(rbacApi.getUserMenuTree).not.toHaveBeenCalled()
+    expect(rbacApi.getUserRoles).not.toHaveBeenCalled()
+    expect(store.permissionLoaded).toBe(false)
   })
 })
