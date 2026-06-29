@@ -6,13 +6,27 @@
       <div class="job-body">
         <el-result
           :icon="resultIcon"
-          :title="resultTitle"
-          :sub-title="resultSubtitle"
+          :title="progressInfo.title"
+          :sub-title="visibleSubtitle"
         >
           <template #extra>
+            <div class="progress-card">
+              <div class="progress-header">
+                <span>{{ progressInfo.stageText }}</span>
+                <strong>{{ progressInfo.percentage }}%</strong>
+              </div>
+              <el-progress
+                :percentage="progressInfo.percentage"
+                :status="progressInfo.progressStatus"
+                :stroke-width="10"
+              />
+              <p class="progress-hint">{{ progressHint }}</p>
+            </div>
+
             <div class="job-meta">
-              <el-tag>{{ job?.status || 'pending' }}</el-tag>
-              <el-tag type="info">{{ job?.stage || 'queued' }}</el-tag>
+              <el-tag :type="statusTagType">{{ progressInfo.statusText }}</el-tag>
+              <el-tag type="info">{{ progressInfo.stageText }}</el-tag>
+              <el-tag v-if="elapsedSeconds > 0" type="warning">已等待 {{ elapsedSeconds }} 秒</el-tag>
             </div>
 
             <div class="job-actions">
@@ -36,6 +50,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { downloadPaperJob, getPaperJob, runPaperJob } from '../api/paper'
+import { getPaperJobProgress } from '../utils/paperJobProgress'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,37 +59,100 @@ const job = ref(null)
 const running = ref(false)
 const downloading = ref(false)
 const errorMessage = ref('')
+const optimisticProgress = ref(8)
+const elapsedSeconds = ref(0)
+const autoDownloadAttempted = ref(false)
 let pollTimer = null
+let progressTimer = null
 
 const normalizedJob = (payload) => payload?.job || payload?.data?.job || payload
 
-const canDownload = computed(() => {
-  const status = job.value?.status
-  return status === 'verified_pass' || Boolean(job.value?.download_path)
+const autoDownloadRequested = computed(() => route.query.auto_download === 'true')
+
+const progressInfo = computed(() => {
+  if (errorMessage.value) {
+    return {
+      percentage: 100,
+      title: '任务处理失败',
+      subtitle: errorMessage.value,
+      statusText: '处理失败',
+      stageText: '执行失败',
+      progressStatus: 'exception',
+      isTerminal: true,
+      canAutoDownload: false
+    }
+  }
+  return getPaperJobProgress(job.value, {
+    running: running.value,
+    fallbackPercentage: optimisticProgress.value
+  })
 })
+
+const canDownload = computed(() => progressInfo.value.canAutoDownload)
 
 const resultIcon = computed(() => {
   if (errorMessage.value) return 'error'
   if (canDownload.value) return 'success'
+  if (job.value?.status === 'manual_review') return 'warning'
   return 'info'
 })
 
-const resultTitle = computed(() => {
-  if (errorMessage.value) return '任务处理失败'
-  if (canDownload.value) return '复检完成'
-  if (running.value) return '正在处理论文'
-  return '等待处理'
+const visibleSubtitle = computed(() => progressInfo.value.subtitle)
+
+const statusTagType = computed(() => {
+  if (errorMessage.value) return 'danger'
+  if (canDownload.value) return 'success'
+  if (job.value?.status === 'manual_review') return 'warning'
+  return 'info'
 })
 
-const resultSubtitle = computed(() => {
-  if (errorMessage.value) return errorMessage.value
-  if (canDownload.value) return '论文已完成格式检查与修正，可以下载修正稿。'
-  return '系统正在执行 DOCX 闭环处理，请保持页面打开。'
+const progressHint = computed(() => {
+  if (canDownload.value) {
+    if (job.value?.status === 'manual_review') {
+      return autoDownloadRequested.value ? '待复核草稿已生成，正在尝试自动下载。' : '待复核草稿已生成，可点击下载后继续人工调整。'
+    }
+    return autoDownloadRequested.value ? '处理完成，正在尝试自动下载。' : '处理完成，可点击下载修正稿。'
+  }
+  if (job.value?.status === 'manual_review') {
+    return '自动处理已结束，但复检未通过；当前不会自动下载，请进入历史查看或重新运行。'
+  }
+  if (running.value) {
+    return '处理时间取决于 DOCX 页数和模板复杂度，页面会持续刷新状态。'
+  }
+  return '任务尚未完成，可重新运行或查看历史记录。'
 })
 
 const loadJob = async () => {
   const payload = await getPaperJob(jobId.value)
   job.value = normalizedJob(payload)
+  await maybeAutoDownload()
+}
+
+const maybeAutoDownload = async () => {
+  if (!autoDownloadRequested.value || autoDownloadAttempted.value || !canDownload.value) return
+  autoDownloadAttempted.value = true
+  await downloadResult()
+}
+
+const startProgressTimer = () => {
+  stopProgressTimer()
+  elapsedSeconds.value = 0
+  optimisticProgress.value = Math.max(optimisticProgress.value, 12)
+  progressTimer = window.setInterval(() => {
+    elapsedSeconds.value += 1
+    if (!running.value) return
+    const ceiling = elapsedSeconds.value > 90 ? 96 : 88
+    if (optimisticProgress.value < ceiling) {
+      optimisticProgress.value += elapsedSeconds.value < 20 ? 3 : 1
+    }
+  }, 1000)
+}
+
+const stopProgressTimer = () => {
+  if (progressTimer) {
+    window.clearInterval(progressTimer)
+    progressTimer = null
+  }
 }
 
 const startPolling = () => {
@@ -82,12 +160,14 @@ const startPolling = () => {
   pollTimer = window.setInterval(async () => {
     try {
       await loadJob()
-      if (canDownload.value || job.value?.status === 'manual_review') {
+      if (progressInfo.value.isTerminal || canDownload.value) {
         stopPolling()
+        stopProgressTimer()
         running.value = false
       }
     } catch (error) {
       stopPolling()
+      stopProgressTimer()
       running.value = false
       errorMessage.value = error?.response?.data?.msg || error.message || '任务状态获取失败'
     }
@@ -108,17 +188,21 @@ const startJob = async () => {
   }
   running.value = true
   errorMessage.value = ''
+  optimisticProgress.value = 12
+  startProgressTimer()
   try {
     const payload = await runPaperJob(jobId.value)
     job.value = normalizedJob(payload)
-    if (!canDownload.value) {
+    await maybeAutoDownload()
+    if (!progressInfo.value.isTerminal && !canDownload.value) {
       startPolling()
     }
   } catch (error) {
     errorMessage.value = error?.response?.data?.msg || error.message || '任务运行失败'
   } finally {
-    if (canDownload.value || errorMessage.value) {
+    if (progressInfo.value.isTerminal || canDownload.value || errorMessage.value) {
       running.value = false
+      stopProgressTimer()
     }
   }
 }
@@ -136,6 +220,7 @@ const downloadResult = async () => {
     link.click()
     link.remove()
     window.URL.revokeObjectURL(url)
+    ElMessage.success('修正稿下载已开始')
   } catch (error) {
     ElMessage.error(error?.response?.data?.msg || error.message || '下载失败')
   } finally {
@@ -147,27 +232,61 @@ onMounted(async () => {
   await startJob()
 })
 
-onBeforeUnmount(stopPolling)
+onBeforeUnmount(() => {
+  stopPolling()
+  stopProgressTimer()
+})
 </script>
 
 <style scoped>
+/* 靛蓝学术风任务进度页 */
 .paper-job-view {
   min-height: 100vh;
   padding: 56px 20px;
-  background: #f5f7fb;
+  background: transparent;
 }
 
 .job-panel {
   max-width: 960px;
   margin: 0 auto;
   padding: 28px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  border: 1px solid var(--border-base);
+  box-shadow: var(--shadow-lg);
 }
 
 .job-body {
   padding: 36px 0 16px;
+}
+
+.progress-card {
+  width: min(520px, 100%);
+  margin: 0 auto 18px;
+  text-align: left;
+}
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  color: var(--text-base);
+  font-size: 15px;
+}
+
+.progress-header strong {
+  color: var(--color-primary);
+  font-size: 22px;
+}
+
+.progress-hint {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .job-meta,

@@ -151,10 +151,15 @@ const handleUserCommand = async (command) => {
 }
 
 .header {
-  /* background: #fff; Removed for glass effect */
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-base);
   padding: 0;
   height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .header-content {
@@ -169,33 +174,38 @@ const handleUserCommand = async (command) => {
 
 .logo-link {
   text-decoration: none;
-  color: #409eff;
+  color: var(--color-primary);
 }
 
 .logo h1 {
   margin: 0;
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .nav-menu {
   display: flex;
-  gap: 32px;
+  gap: 8px;
 }
 
 .nav-item {
   text-decoration: none;
-  color: #606266;
-  font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 4px;
-  transition: all 0.3s;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
 }
 
-.nav-item:hover,
+.nav-item:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
 .nav-item.router-link-active {
-  color: #409eff;
-  background-color: #f5f7fa;
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }
 
 .user-info {
@@ -209,35 +219,37 @@ const handleUserCommand = async (command) => {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 4px;
-  transition: background-color 0.3s;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast);
 }
 
 .user-dropdown:hover {
-  background-color: #f5f7fa;
+  background-color: var(--color-primary-soft);
 }
 
 .username {
-  font-weight: 500;
-  color: #303133;
+  font-weight: 600;
+  color: var(--text-base);
 }
 
 .login-btn {
   text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  font-weight: 500;
-  transition: all 0.3s;
-  color: #409eff;
-  border: 1px solid #409eff;
+  padding: 8px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all var(--transition-fast);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  background: var(--bg-card);
 }
 
 .login-btn:hover {
-  background-color: #409eff;
-  color: white;
+  background-color: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-primary);
 }
-
 
 .main-content {
   flex: 1;
@@ -246,15 +258,16 @@ const handleUserCommand = async (command) => {
 }
 
 .footer {
-  /* background: #fff; Removed for glass effect */
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-base);
   text-align: center;
-  padding: 16px 0;
+  padding: 18px 0;
 }
 
 .footer-content {
   max-width: 1200px;
   margin: 0 auto;
-  color: #909399;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 </style>

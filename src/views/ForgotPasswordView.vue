@@ -358,13 +358,17 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* 靛蓝学术风忘记密码页 */
 .forgot-password-container {
   min-height: 100vh;
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background:
+    radial-gradient(1000px 500px at 50% -10%, rgba(79, 70, 229, 0.10), transparent 70%),
+    radial-gradient(700px 400px at 100% 100%, rgba(14, 165, 233, 0.06), transparent 70%),
+    var(--bg-canvas);
   padding: 20px;
   overflow: hidden;
   position: fixed;
@@ -386,48 +390,37 @@ onUnmounted(() => {
 .decoration-circle {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  animation: float 6s ease-in-out infinite;
+  background: rgba(79, 70, 229, 0.05);
 }
 
 .circle-1 {
-  width: 200px;
-  height: 200px;
-  top: 10%;
-  left: 10%;
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  left: -60px;
 }
 
 .circle-2 {
-  width: 150px;
-  height: 150px;
-  top: 60%;
-  right: 15%;
-  animation-delay: 2s;
+  width: 260px;
+  height: 260px;
+  bottom: -60px;
+  right: -40px;
+  background: rgba(14, 165, 233, 0.05);
 }
 
 .circle-3 {
-  width: 100px;
-  height: 100px;
-  bottom: 20%;
-  left: 20%;
-  animation-delay: 4s;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+  display: none;
 }
 
 .forgot-password-box {
-  background-color: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  background-color: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
   width: 100%;
   max-width: 480px;
   padding: 40px;
   text-align: center;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border-base);
   position: relative;
   z-index: 1;
 }
@@ -438,23 +431,23 @@ onUnmounted(() => {
 
 .forgot-logo {
   margin-bottom: 15px;
-  color: var(--el-color-primary);
+  color: var(--color-primary);
 }
 
+/* 标题：去掉紫渐变文字 */
 .forgot-title {
   font-size: 1.75rem;
-  font-weight: 700;
-  color: #2c3e50;
+  font-weight: 800;
+  color: var(--text-strong);
   margin: 0 0 8px 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.01em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 .forgot-subtitle {
   font-size: 0.95rem;
-  color: #7f8c8d;
+  color: var(--text-muted);
   margin: 0;
 }
 
@@ -476,46 +469,47 @@ onUnmounted(() => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #e0e0e0;
-  color: #999;
+  background: var(--bg-muted);
+  color: var(--text-faint);
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: 600;
   font-size: 14px;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 }
 
 .step.active .step-num {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-primary);
 }
 
 .step.done .step-num {
-  background: #10b981;
-  color: white;
+  background: var(--success-color);
+  color: #fff;
 }
 
 .step-text {
   font-size: 12px;
-  color: #999;
+  color: var(--text-faint);
 }
 
 .step.active .step-text,
 .step.done .step-text {
-  color: #333;
+  color: var(--text-base);
 }
 
 .step-line {
   width: 60px;
   height: 2px;
-  background: #e0e0e0;
+  background: var(--border-base);
   margin: 0 10px 20px;
-  transition: background 0.3s ease;
+  transition: background var(--transition-normal);
 }
 
 .step-line.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-primary);
 }
 
 .step-content {
@@ -544,18 +538,18 @@ onUnmounted(() => {
 
 .success-icon {
   font-size: 64px;
-  color: #10b981;
+  color: var(--success-color);
   margin-bottom: 20px;
 }
 
 .success-content h3 {
   font-size: 1.5rem;
-  color: #333;
+  color: var(--text-strong);
   margin-bottom: 10px;
 }
 
 .success-content p {
-  color: #666;
+  color: var(--text-muted);
   margin-bottom: 24px;
 }
 
@@ -576,7 +570,7 @@ onUnmounted(() => {
 
 .forgot-footer p {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--text-faint);
   margin: 0;
 }
 
@@ -585,11 +579,11 @@ onUnmounted(() => {
     padding: 24px;
     margin: 10px;
   }
-  
+
   .step-text {
     display: none;
   }
-  
+
   .step-line {
     width: 40px;
     margin-bottom: 0;

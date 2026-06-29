@@ -107,13 +107,16 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(to top, #a8edea, #fed6e3);
+  background:
+    radial-gradient(1000px 500px at 50% -10%, rgba(79, 70, 229, 0.10), transparent 70%),
+    var(--bg-canvas);
 }
 .callback-card {
-  background: white;
-  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-xl);
   padding: 48px 40px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  box-shadow: var(--shadow-xl);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -123,7 +126,7 @@ onMounted(async () => {
 }
 .spin-icon { animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.status-text { font-size: 16px; color: #333; margin: 0; }
-.error-text { font-size: 14px; color: var(--el-color-danger); margin: 0; max-width: 280px; }
+.status-text { font-size: 16px; color: var(--text-base); margin: 0; }
+.error-text { font-size: 14px; color: var(--danger-color); margin: 0; max-width: 280px; }
 </style>
 

@@ -450,13 +450,13 @@ onMounted(async () => {
 .page-header h1 {
   font-size: 36px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 12px;
 }
 
 .page-description {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
@@ -478,7 +478,7 @@ onMounted(async () => {
 .paper-title h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin: 0;
 }
 
@@ -494,13 +494,13 @@ onMounted(async () => {
 }
 
 .meta-item .label {
-  color: #6b7280;
+  color: var(--text-muted);
   font-weight: 500;
   margin-right: 8px;
 }
 
 .meta-item .value {
-  color: #374151;
+  color: var(--text-base);
   font-weight: 600;
 }
 
@@ -515,7 +515,7 @@ onMounted(async () => {
 .export-options h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 24px;
 }
 
@@ -526,7 +526,7 @@ onMounted(async () => {
 .option-group h4 {
   font-size: 18px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-base);
   margin-bottom: 16px;
 }
 
@@ -538,12 +538,12 @@ onMounted(async () => {
 
 .option-card {
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .option-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
 .card-content {
@@ -564,33 +564,33 @@ onMounted(async () => {
 .card-text h5 {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 4px;
 }
 
 .card-text p {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--text-muted);
   margin: 0;
 }
 
 .card-arrow {
   font-size: 20px;
-  color: #9ca3af;
+  color: var(--text-faint);
 }
 
-.export-settings {
-  background: white;
-  border-radius: 12px;
+.export-options {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
   padding: 30px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 40px;
 }
 
 .export-settings h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 24px;
 }
 
@@ -608,35 +608,35 @@ onMounted(async () => {
 
 .setting-label {
   font-weight: 600;
-  color: #374151;
+  color: var(--text-base);
 }
 
 .export-progress {
-  background: white;
-  border-radius: 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
   padding: 30px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 40px;
 }
 
 .export-progress h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 24px;
 }
 
 .progress-content {
   padding: 20px;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
 }
 
 .progress-text {
   display: flex;
   justify-content: space-between;
   margin-top: 12px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 

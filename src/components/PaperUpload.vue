@@ -700,7 +700,8 @@ const performUpload = async () => {
       ElMessage.success('论文已进入 DOCX 闭环处理，请在任务页等待复检结果')
       router.push({
         name: 'paper-job',
-        params: { jobId }
+        params: { jobId },
+        query: { auto_download: 'true' }
       })
       return
     }
@@ -817,6 +818,7 @@ defineExpose({ initiateUpload })
 </script>
 
 <style scoped>
+/* 靛蓝学术风上传页 */
 .paper-upload-container {
   max-width: 800px;
   margin: 0 auto;
@@ -839,51 +841,56 @@ defineExpose({ initiateUpload })
 
 .upload-title {
   font-size: 32px;
-  font-weight: 600;
-  color: #1f2937;
+  font-weight: 800;
+  color: var(--text-strong);
   margin-bottom: 12px;
+  letter-spacing: -0.02em;
 }
 
 .upload-description {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 0;
 }
 
+/* 上传拖拽区 */
 .upload-area {
-  border: 2px dashed #d1d5db;
-  border-radius: 12px;
-  padding: 60px 20px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 56px 20px;
   text-align: center;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
   margin-bottom: 30px;
-  background-color: #f9fafb;
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-xs);
 }
 
 .upload-area.drag-over {
-  border-color: #3b82f6;
-  background-color: #dbeafe;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }
 
 .upload-area.has-file {
   padding: 20px;
   border-style: solid;
+  border-color: var(--border-base);
 }
 
 .upload-empty-state h3 {
   margin: 16px 0;
-  color: #374151;
+  color: var(--text-strong);
   font-size: 20px;
+  font-weight: 700;
 }
 
 .upload-empty-state p {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 24px;
 }
 
 .upload-icon {
   font-size: 48px;
-  color: #9ca3af;
+  color: var(--color-primary);
   margin-bottom: 16px;
 }
 
@@ -893,20 +900,22 @@ defineExpose({ initiateUpload })
   gap: 16px;
 }
 
+/* 文件卡 */
 .file-info {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding: 16px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: var(--bg-card);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .file-icon {
   font-size: 24px;
-  color: #3b82f6;
+  color: var(--color-primary);
   margin-right: 20px;
 }
 
@@ -917,39 +926,42 @@ defineExpose({ initiateUpload })
 
 .file-details h4 {
   font-size: 18px;
-  font-weight: 600;
-  color: #1f2937;
+  font-weight: 700;
+  color: var(--text-strong);
   margin-bottom: 4px;
 }
 
 .file-details p {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 2px;
 }
 
 .file-type {
-  color: #10b981 !important;
-  font-weight: 500;
+  color: var(--success-color) !important;
+  font-weight: 600;
 }
 
+/* 支付信息提示：用 danger 语义色 */
 .payment-info {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-color);
+  border-radius: var(--radius-md);
   padding: 12px;
 }
 
 .payment-note {
   margin-left: 8px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
+/* 上传进度卡 */
 .upload-progress {
-  background: white;
+  background: var(--bg-card);
+  border: 1px solid var(--border-base);
   padding: 24px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 30px;
 }
 
@@ -962,17 +974,17 @@ defineExpose({ initiateUpload })
 
 .progress-header span:first-child {
   font-weight: 600;
-  color: #374151;
+  color: var(--text-base);
 }
 
 .progress-header span:last-child {
-  color: #3b82f6;
+  color: var(--color-primary);
   font-weight: 600;
 }
 
 .progress-text {
   margin-top: 12px;
-  color: #6b7280;
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -983,12 +995,14 @@ defineExpose({ initiateUpload })
   margin-bottom: 40px;
 }
 
+/* 格式标准配置区 */
 .format-standard-section {
   margin-bottom: 20px;
   padding: 20px;
-  background: #f8fafc;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-base);
+  box-shadow: var(--shadow-xs);
 }
 
 .section-header {
@@ -1000,15 +1014,15 @@ defineExpose({ initiateUpload })
 
 .section-header h3 {
   font-size: 18px;
-  font-weight: 600;
-  color: #374151;
+  font-weight: 700;
+  color: var(--text-strong);
   margin: 0;
 }
 
 .standard-config-box {
-  background: white;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
   padding: 20px;
 }
 
@@ -1017,22 +1031,22 @@ defineExpose({ initiateUpload })
   align-items: center;
   gap: 20px;
   padding: 12px;
-  background: rgba(241, 245, 249, 0.6);
-  border-radius: 6px;
+  background: var(--bg-muted);
+  border-radius: var(--radius-sm);
   margin-top: 10px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--transition-fast);
 }
 
 .config-summary:hover {
-  background: rgba(241, 245, 249, 0.9);
+  background: var(--color-primary-soft);
 }
 
 .summary-item {
   display: flex;
   gap: 8px;
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .summary-item .label {
@@ -1042,7 +1056,7 @@ defineExpose({ initiateUpload })
 .config-detail-panel {
   margin-top: 20px;
   padding-top: 10px;
-  border-top: 1px dashed #e5e7eb;
+  border-top: 1px dashed var(--border-base);
 }
 
 .toggle-detail-btn {
@@ -1051,39 +1065,42 @@ defineExpose({ initiateUpload })
   cursor: pointer;
 }
 
+/* 论文要求区 */
 .paper-requirements {
   margin-bottom: 30px;
   padding: 20px;
-  background: #f8fafc;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-base);
+  box-shadow: var(--shadow-xs);
 }
 
 .paper-requirements h3 {
   font-size: 18px;
-  font-weight: 600;
-  color: #374151;
+  font-weight: 700;
+  color: var(--text-strong);
   margin-bottom: 16px;
 }
 
 .requirements-tip {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
   margin-top: 12px;
 }
 
 .format-info {
-  background: #f8fafc;
+  background: var(--bg-card);
   padding: 24px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-base);
+  box-shadow: var(--shadow-xs);
   margin-top: 30px;
 }
 
 .format-info h4 {
   font-size: 16px;
-  font-weight: 600;
-  color: #374151;
+  font-weight: 700;
+  color: var(--text-strong);
   margin-bottom: 16px;
 }
 
@@ -1097,15 +1114,15 @@ defineExpose({ initiateUpload })
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #4b5563;
+  color: var(--text-base);
 }
 
 .format-icon {
-  color: #3b82f6;
+  color: var(--color-primary);
 }
 
 .format-tip {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
   margin: 0;
 }
@@ -1127,7 +1144,7 @@ defineExpose({ initiateUpload })
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -1140,13 +1157,13 @@ defineExpose({ initiateUpload })
 .import-template-section {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px dashed #e5e7eb;
+  border-top: 1px dashed var(--border-base);
 }
 
 .import-template-box {
-  background: white;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
   padding: 20px;
 }
 
@@ -1157,12 +1174,12 @@ defineExpose({ initiateUpload })
 
 .import-icon {
   font-size: 48px;
-  color: #10b981;
+  color: var(--success-color);
   margin-bottom: 16px;
 }
 
 .import-desc {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
   margin-bottom: 20px;
 }
@@ -1177,8 +1194,8 @@ defineExpose({ initiateUpload })
 
 .template-upload-progress {
   padding: 20px;
-  background: #f8fafc;
-  border-radius: 6px;
+  background: var(--bg-muted);
+  border-radius: var(--radius-md);
 }
 
 .template-upload-progress .progress-header {
@@ -1190,17 +1207,17 @@ defineExpose({ initiateUpload })
 
 .template-upload-progress .progress-header span:first-child {
   font-weight: 600;
-  color: #374151;
+  color: var(--text-base);
 }
 
 .template-upload-progress .progress-header span:last-child {
-  color: #10b981;
+  color: var(--success-color);
   font-weight: 600;
 }
 
 .template-upload-progress .progress-text {
   margin-top: 12px;
-  color: #6b7280;
+  color: var(--text-muted);
   text-align: center;
   font-size: 14px;
 }
@@ -1210,40 +1227,40 @@ defineExpose({ initiateUpload })
   .paper-upload-container {
     padding: 20px 16px;
   }
-  
+
   .upload-title {
     font-size: 24px;
   }
-  
+
   .upload-area {
     padding: 40px 20px;
   }
-  
+
   .file-info {
     flex-direction: column;
     text-align: center;
     gap: 16px;
   }
-  
+
   .file-details {
     text-align: center;
   }
-  
+
   .footer-content {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .support-links {
     width: 100%;
     justify-content: flex-end;
   }
-  
+
   .format-list {
     flex-direction: column;
     gap: 12px;
   }
-  
+
   .upload-actions {
     flex-direction: column;
     align-items: center;

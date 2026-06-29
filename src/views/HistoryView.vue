@@ -247,6 +247,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 靛蓝学术风历史页 */
 .history-view {
   background: transparent;
 }
@@ -277,10 +278,12 @@ onMounted(() => {
   margin: 12px 0 20px;
 }
 
+/* 分段控制器：去掉胶囊，与登录页一致的靛蓝分段 */
 .segmented :deep(.el-segmented) {
-  background: rgba(255,255,255,0.5);
-  border-radius: 999px;
-  padding: 6px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  padding: 3px;
 }
 
 .toolbar {
@@ -317,7 +320,7 @@ onMounted(() => {
 .card-title {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--text-strong);
   margin: 0;
 }
 
@@ -326,7 +329,7 @@ onMounted(() => {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin-bottom: 12px;
 }
 
@@ -336,9 +339,14 @@ onMounted(() => {
 }
 
 .glass-btn.danger {
-  background: rgba(255, 255, 255, 0.6);
-  color: #ef4444;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: var(--bg-card);
+  color: var(--danger-color);
+  border: 1px solid var(--border-base);
+}
+.glass-btn.danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger-color);
+  color: var(--danger-color);
 }
 
 .empty-wrap {

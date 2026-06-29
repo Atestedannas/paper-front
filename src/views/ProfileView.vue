@@ -317,7 +317,9 @@ const handleAvatarChange = async (event) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background:
+    radial-gradient(1000px 500px at 50% -10%, rgba(79, 70, 229, 0.10), transparent 70%),
+    var(--bg-canvas);
   position: relative;
   overflow: hidden;
 }
@@ -369,17 +371,16 @@ const handleAvatarChange = async (event) => {
 }
 
 .profile-box {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
   padding: 40px;
   width: 100%;
   max-width: 500px;
   margin: 20px;
   position: relative;
   z-index: 1;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border-base);
 }
 
 .profile-header {
@@ -389,23 +390,21 @@ const handleAvatarChange = async (event) => {
 
 .profile-icon {
   font-size: 48px;
-  color: #667eea;
+  color: var(--color-primary);
   margin-bottom: 16px;
 }
 
 .profile-title {
   font-size: 28px;
-  font-weight: 600;
-  color: #333;
+  font-weight: 700;
+  color: var(--text-strong);
   margin: 0 0 8px 0;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 .profile-subtitle {
-  color: #666;
+  color: var(--text-muted);
   font-size: 14px;
   margin: 0;
 }
@@ -413,9 +412,9 @@ const handleAvatarChange = async (event) => {
 .profile-section {
   margin-bottom: 32px;
   padding: 24px;
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-base);
 }
 
 /* 头像区域样式 */
@@ -425,9 +424,9 @@ const handleAvatarChange = async (event) => {
   align-items: center;
   margin-bottom: 32px;
   padding: 24px;
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-base);
 }
 
 .avatar-wrapper {
@@ -435,17 +434,17 @@ const handleAvatarChange = async (event) => {
   cursor: pointer;
   border-radius: 50%;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 }
 
 .avatar-wrapper:hover {
   transform: scale(1.05);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  box-shadow: var(--shadow-primary);
 }
 
 .user-avatar {
-  border: 3px solid #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 3px solid var(--bg-card);
+  box-shadow: var(--shadow-sm);
 }
 
 .avatar-overlay {
@@ -476,7 +475,7 @@ const handleAvatarChange = async (event) => {
 
 .avatar-tip {
   margin-top: 12px;
-  color: #666;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -490,13 +489,13 @@ const handleAvatarChange = async (event) => {
   align-items: center;
   gap: 8px;
   font-size: 18px;
-  font-weight: 600;
-  color: #333;
+  font-weight: 700;
+  color: var(--text-strong);
   margin: 0 0 20px 0;
 }
 
 .section-title .el-icon {
-  color: #667eea;
+  color: var(--color-primary);
 }
 
 .logout-section {
@@ -505,59 +504,62 @@ const handleAvatarChange = async (event) => {
 
 :deep(.el-form-item__label) {
   font-weight: 500;
-  color: #333;
+  color: var(--text-base);
 }
 
 :deep(.el-input__wrapper) {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-  transition: all 0.3s ease;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-base);
+  transition: all var(--transition-fast);
 }
 
 :deep(.el-input__wrapper:hover) {
-  border-color: #667eea;
+  border-color: var(--color-primary);
 }
 
 :deep(.el-input__wrapper.is-focus) {
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-ring);
 }
 
 :deep(.el-button) {
-  border-radius: 8px;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  transition: all var(--transition-fast);
 }
 
 :deep(.el-button--primary) {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--color-primary);
   border: none;
 }
 
 :deep(.el-button--primary:hover) {
+  background: var(--color-primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  box-shadow: var(--shadow-primary);
 }
 
 :deep(.el-button--warning) {
-  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  background: var(--warning-color);
   border: none;
   color: #fff;
 }
 
 :deep(.el-button--warning:hover) {
+  background: var(--accent-hover, #d97706);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(255, 154, 158, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 :deep(.el-button--danger) {
-  background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+  background: var(--danger-color);
   border: none;
 }
 
 :deep(.el-button--danger:hover) {
+  background: #d93025;
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 @media (max-width: 768px) {

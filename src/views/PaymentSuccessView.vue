@@ -98,26 +98,26 @@ onMounted(() => {
 .result-card h2 {
   margin: 20px 0 10px;
   font-size: 24px;
-  color: #1e293b;
+  color: var(--text-strong);
 }
 
 .result-card p {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 14px;
   margin-bottom: 30px;
 }
 
 .loading-icon {
-  color: #409eff;
+  color: var(--color-primary);
   animation: spin 1s linear infinite;
 }
 
 .success-icon {
-  color: #67c23a;
+  color: var(--success-color);
 }
 
 .warning-icon {
-  color: #e6a23c;
+  color: var(--warning-color);
 }
 
 .action-buttons {

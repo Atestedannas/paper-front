@@ -501,13 +501,13 @@ onBeforeUnmount(() => {
 <style scoped>
 .format-check-view {
   min-height: calc(100vh - 120px);
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: linear-gradient(135deg, var(--bg-canvas) 0%, var(--bg-muted) 100%);
 }
 
 .page-header {
-  background: white;
+  background: var(--bg-card);
   padding: 60px 0 40px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .header-content {
@@ -520,17 +520,15 @@ onBeforeUnmount(() => {
 .page-title {
   font-size: 48px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 16px;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 .page-description {
   font-size: 18px;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.6;
   max-width: 600px;
   margin: 0 auto;
@@ -560,7 +558,7 @@ onBeforeUnmount(() => {
 .paper-title-section h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin: 0;
 }
 
@@ -574,23 +572,23 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .meta-item .el-icon {
-  color: #3b82f6;
+  color: var(--color-primary);
 }
 
 .check-result-section {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
 .result-tabs {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .tab-content {
@@ -601,7 +599,7 @@ onBeforeUnmount(() => {
 .report-section h3 {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 20px;
 }
 
@@ -616,7 +614,7 @@ onBeforeUnmount(() => {
 .report-summary h4 {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 15px;
 }
 
@@ -631,32 +629,32 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   padding: 15px;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
 }
 
 .stat-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 5px;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: 700;
-  color: #3b82f6;
+  color: var(--color-primary);
 }
 
 .stat-value.danger {
-  color: #ef4444;
+  color: var(--danger-color);
 }
 
 .stat-value.warning {
-  color: #f59e0b;
+  color: var(--warning-color);
 }
 
 .stat-value.info {
-  color: #10b981;
+  color: var(--success-color);
 }
 
 .report-actions {
@@ -671,9 +669,9 @@ onBeforeUnmount(() => {
   gap: 20px;
   margin-top: 40px;
   padding: 30px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
 /* 悬浮快捷按钮 */
@@ -690,31 +688,31 @@ onBeforeUnmount(() => {
 .fab-button {
   width: 50px !important;
   height: 50px !important;
-  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-primary);
+  transition: var(--transition-fast);
 }
 
 .fab-button:hover {
   transform: scale(1.1);
-  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.5);
+  box-shadow: var(--shadow-primary);
 }
 
 .fab-secondary {
-  background: white !important;
-  border: 1px solid #e5e7eb !important;
-  color: #6b7280 !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-base) !important;
+  color: var(--text-muted) !important;
+  box-shadow: var(--shadow-sm);
 }
 
 .fab-secondary:hover {
-  color: #3b82f6 !important;
-  border-color: #3b82f6 !important;
-  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.25);
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: var(--shadow-primary);
 }
 
 .fab-fade-enter-active,
 .fab-fade-leave-active {
-  transition: opacity 0.3s, transform 0.3s;
+  transition: var(--transition-normal);
 }
 
 .fab-fade-enter-from,

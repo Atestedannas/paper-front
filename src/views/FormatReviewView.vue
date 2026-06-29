@@ -195,7 +195,7 @@ const fieldLabel = (field) => ({
   margin-bottom: 12px;
 }
 .count-info {
-  color: #666;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .action-bar {
@@ -205,7 +205,7 @@ const fieldLabel = (field) => ({
   gap: 16px;
 }
 .hint {
-  color: #909399;
+  color: var(--text-faint);
   font-size: 13px;
 }
 </style>

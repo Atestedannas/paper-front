@@ -409,13 +409,13 @@ watch(
 .page-header h1 {
   font-size: 36px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 12px;
 }
 
 .page-description {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
@@ -437,7 +437,7 @@ watch(
 .paper-title h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin: 0;
 }
 
@@ -453,28 +453,28 @@ watch(
 }
 
 .meta-item .label {
-  color: #6b7280;
+  color: var(--text-muted);
   font-weight: 500;
   margin-right: 8px;
 }
 
 .meta-item .value {
-  color: #374151;
+  color: var(--text-base);
   font-weight: 600;
 }
 
 .correction-section {
-  background: white;
-  border-radius: 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
   padding: 30px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 40px;
 }
 
 .correction-section h3 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-strong);
   margin-bottom: 24px;
 }
 
@@ -483,8 +483,8 @@ watch(
   gap: 32px;
   margin-bottom: 24px;
   padding: 20px;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
 }
 
 .stat-item {
@@ -494,7 +494,7 @@ watch(
 }
 
 .stat-label {
-  color: #6b7280;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -504,38 +504,38 @@ watch(
 }
 
 .stat-value.pending {
-  color: #f59e0b;
+  color: var(--warning-color);
 }
 
 .stat-value.applied {
-  color: #10b981;
+  color: var(--success-color);
 }
 
 .stat-value.rejected {
-  color: #ef4444;
+  color: var(--danger-color);
 }
 
 .correction-item {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-sm);
   padding: 20px;
   margin-bottom: 16px;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .correction-item:hover {
-  border-color: #3b82f6;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-primary);
 }
 
 .correction-item.applied {
-  border-color: #10b981;
-  background-color: #ecfdf5;
+  border-color: var(--success-color);
+  background-color: var(--success-soft);
 }
 
 .correction-item.rejected {
-  border-color: #ef4444;
-  background-color: #fef2f2;
+  border-color: var(--danger-color);
+  background-color: var(--danger-soft);
 }
 
 .correction-header {
@@ -551,7 +551,7 @@ watch(
 
 .correction-location {
   flex: 2;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -572,7 +572,7 @@ watch(
 
 .correction-description strong,
 .correction-suggestion strong {
-  color: #374151;
+  color: var(--text-base);
   margin-right: 8px;
 }
 
@@ -591,7 +591,7 @@ watch(
   justify-content: center;
   gap: 16px;
   padding: 30px 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border-base);
 }
 
 /* 响应式设计 */

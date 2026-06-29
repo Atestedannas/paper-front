@@ -77,13 +77,7 @@
         <div v-if="activeTab === 'qr'" class="qr-content">
           <!-- 平台切换 -->
           <div class="qr-provider-tabs">
-            <button
-              class="provider-btn"
-              :class="{ active: qrProvider === 'wechat' }"
-              @click="qrProvider = 'wechat'"
-            >
-              <el-icon><ChatLineRound /></el-icon> 微信
-            </button>
+ 
             <button
               class="provider-btn"
               :class="{ active: qrProvider === 'alipay' }"
@@ -370,14 +364,18 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 全屏背景 - 确保覆盖整个视口高度 */
+/* 靛蓝学术风登录页 */
 .login-container {
   min-height: 100vh;
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-image: linear-gradient(to top, #a8edea 0%, #fed6e3 100%);
+  /* 去掉马卡龙粉青渐变，换沉稳靛蓝光晕底 */
+  background:
+    radial-gradient(1000px 500px at 50% -10%, rgba(79, 70, 229, 0.10), transparent 70%),
+    radial-gradient(700px 400px at 100% 100%, rgba(14, 165, 233, 0.06), transparent 70%),
+    var(--bg-canvas);
   padding: var(--spacing-lg);
   overflow: hidden;
   position: fixed;
@@ -386,7 +384,7 @@ onUnmounted(() => {
   right: 0;
 }
 
-/* 背景装饰 */
+/* 背景装饰：去掉浮动彩色圆，仅保留极淡靛蓝点缀 */
 .background-decoration {
   position: absolute;
   top: 0;
@@ -400,49 +398,38 @@ onUnmounted(() => {
 .decoration-circle {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  animation: float 6s ease-in-out infinite;
+  background: rgba(79, 70, 229, 0.05);
 }
 
 .circle-1 {
-  width: 200px;
-  height: 200px;
-  top: 10%;
-  left: 10%;
-  animation-delay: 0s;
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  left: -60px;
 }
 
 .circle-2 {
-  width: 150px;
-  height: 150px;
-  top: 60%;
-  right: 15%;
-  animation-delay: 2s;
+  width: 260px;
+  height: 260px;
+  bottom: -60px;
+  right: -40px;
+  background: rgba(14, 165, 233, 0.05);
 }
 
 .circle-3 {
-  width: 100px;
-  height: 100px;
-  bottom: 20%;
-  left: 20%;
-  animation-delay: 4s;
+  display: none;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-}
-
-/* 登录框 */
+/* 登录框：白底 + 细边 + 柔和阴影，去掉马卡龙对撞色 */
 .login-box {
-  background-image: linear-gradient(-225deg, #E3FDF5 50%, #FFE6FA 50%);
-  border-radius: 16px;
-  box-shadow: 0 9px 50px rgba(20, 20, 20, 0.15);
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
   width: 100%;
   max-width: 450px;
-  padding: 32px;
+  padding: 36px;
   text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--border-base);
   position: relative;
   z-index: 1;
   min-height: 640px;
@@ -450,56 +437,61 @@ onUnmounted(() => {
 
 /* 登录头部 */
 .login-header {
-  margin-bottom: 30px;
+  margin-bottom: 28px;
 }
 
 /* 登录图标 */
 .login-logo {
-  margin-bottom: 15px;
-  color: var(--el-color-primary);
+  margin-bottom: 14px;
+  color: var(--color-primary);
 }
 
-/* 登录标题 */
+/* 登录标题：去掉紫渐变文字，换沉稳深色 + 靛蓝点睛 */
 .login-title {
   font-size: 1.75rem;
-  font-weight: 700;
-  color: #2c3e50;
+  font-weight: 800;
+  color: var(--text-strong);
   margin: 0 0 8px 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.01em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 /* 登录副标题 */
 .login-subtitle {
   font-size: 0.95rem;
-  color: #7f8c8d;
+  color: var(--text-muted);
   margin: 0;
   font-weight: 400;
 }
 
-/* 登录方式切换标签 */
+/* 登录方式切换标签：去掉胶囊纯黑，换靛蓝分段 */
 .login-tabs.segmented {
   display: inline-flex;
-  background: rgba(255,255,255,0.7);
-  border: 1px solid rgba(0,0,0,0.06);
-  border-radius: 999px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
   overflow: hidden;
   margin-bottom: 24px;
+  padding: 3px;
+  gap: 2px;
 }
 .seg-btn {
-  padding: 10px 18px;
-  font-size: 14px;
-  min-width: 120px;
+  padding: 8px 22px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 116px;
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
-  color: #475569;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
 }
 .seg-btn.active {
-  background: #111827;
-  color: #fff;
+  background: var(--bg-card);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 /* 登录表单 */
@@ -539,40 +531,44 @@ onUnmounted(() => {
 /* 平台切换 */
 .qr-provider-tabs {
   display: inline-flex;
-  background: rgba(255,255,255,0.7);
-  border: 1px solid rgba(0,0,0,0.08);
-  border-radius: 999px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  gap: 0;
+  padding: 3px;
+  gap: 2px;
 }
 .provider-btn {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 8px 20px;
-  font-size: 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
-  color: #555;
-  transition: all 0.2s;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
 }
 .provider-btn.active {
-  background: #111827;
-  color: #fff;
+  background: var(--bg-card);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 /* 二维码框 */
 .qr-box {
   width: 212px;
   height: 212px;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   position: relative;
 }
@@ -583,12 +579,12 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  color: #888;
+  color: var(--text-muted);
   font-size: 14px;
   padding: 16px;
   text-align: center;
 }
-.qr-state--error { color: var(--el-color-danger, #f56c6c); }
+.qr-state--error { color: var(--danger-color); }
 .qr-err-msg { margin: 0; font-size: 13px; }
 
 /* QR 图片 */
@@ -616,7 +612,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  box-shadow: var(--shadow-sm);
 }
 .qr-brand.wechat { background: #07C160; color: #fff; }
 .qr-brand.alipay { background: #1677FF; color: #fff; }
@@ -624,11 +620,11 @@ onUnmounted(() => {
 /* 提示文字 */
 .qr-tip {
   font-size: 14px;
-  color: #666;
+  color: var(--text-base);
   margin: 0;
   text-align: center;
 }
-.qr-tip--sub { font-size: 12px; color: #aaa; }
+.qr-tip--sub { font-size: 12px; color: var(--text-faint); }
 
 /* 在浏览器打开按钮 */
 .open-btn { margin-top: 4px; }
@@ -644,7 +640,7 @@ onUnmounted(() => {
 
 .login-footer p {
   font-size: 0.8rem;
-  color: var(--text-tertiary);
+  color: var(--text-faint);
   margin: 0;
 }
 

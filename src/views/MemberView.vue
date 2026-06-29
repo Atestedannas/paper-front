@@ -196,7 +196,9 @@ onMounted(() => {
 <style scoped>
 .member-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background:
+    radial-gradient(1000px 500px at 50% -10%, rgba(79, 70, 229, 0.10), transparent 70%),
+    var(--bg-canvas);
   padding: 40px 20px;
   position: relative;
   overflow: hidden;
@@ -215,7 +217,7 @@ onMounted(() => {
 .decoration-circle {
   position: absolute;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: rgba(79, 70, 229, 0.05);
 }
 
 .circle-1 {
@@ -246,17 +248,15 @@ onMounted(() => {
 
 .page-header h1 {
   font-size: 2.5rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-weight: 800;
+  color: var(--text-strong);
   margin-bottom: 12px;
+  letter-spacing: -0.02em;
 }
 
 .page-description {
   font-size: 1.1rem;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .loading-state {
@@ -265,20 +265,20 @@ onMounted(() => {
   justify-content: center;
   gap: 12px;
   padding: 60px;
-  color: #666;
+  color: var(--text-muted);
   font-size: 1.1rem;
 }
 
 .loading-state .el-icon {
   font-size: 24px;
-  color: #667eea;
+  color: var(--color-primary);
 }
 
 .member-info-card {
   margin-bottom: 40px;
-  border-radius: 16px;
-  border: none;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-base);
+  box-shadow: var(--shadow-md);
 }
 
 .card-header {
@@ -286,12 +286,12 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 1.25rem;
-  font-weight: 600;
-  color: #333;
+  font-weight: 700;
+  color: var(--text-strong);
 }
 
 .card-header .el-icon {
-  color: #667eea;
+  color: var(--color-primary);
 }
 
 .member-info-content {
@@ -307,9 +307,9 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 20px 30px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 12px;
-  color: white;
+  background: var(--primary-gradient);
+  border-radius: var(--radius-md);
+  color: #fff;
 }
 
 .member-badge span {
@@ -415,18 +415,18 @@ onMounted(() => {
 
 .level-price .currency {
   font-size: 1.25rem;
-  color: #667eea;
+  color: var(--color-primary);
 }
 
 .level-price .amount {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #667eea;
+  color: var(--color-primary);
 }
 
 .level-price .period {
   font-size: 0.9rem;
-  color: #999;
+  color: var(--text-faint);
 }
 
 .level-features {
@@ -435,7 +435,7 @@ onMounted(() => {
 
 .features-text {
   text-align: center;
-  color: #666;
+  color: var(--text-muted);
   margin-bottom: 16px;
 }
 
@@ -444,11 +444,11 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  color: #333;
+  color: var(--text-base);
 }
 
 .feature-item .el-icon {
-  color: #10b981;
+  color: var(--success-color);
 }
 
 .buy-btn {
@@ -457,14 +457,15 @@ onMounted(() => {
   height: 48px;
   font-size: 1rem;
   font-weight: 600;
-  border-radius: 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
   border: none;
 }
 
 .buy-btn:hover {
+  background: var(--color-primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: var(--shadow-primary);
 }
 
 .error-state {
