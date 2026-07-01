@@ -6,7 +6,10 @@
     <!-- 顶部导航栏 -->
     <el-header v-if="!isAdmin" class="header glass-bar">
       <div class="header-content">
-     
+        <router-link to="/" class="brand-link">
+          <span class="brand-mark">论</span>
+          <span class="brand-name">论文格式修改系统</span>
+        </router-link>
         
         <div class="nav-menu">
           <template v-if="isAuthenticated">
@@ -151,12 +154,12 @@ const handleUserCommand = async (command) => {
 }
 
 .header {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border-base);
   padding: 0;
-  height: 64px;
+  height: 60px;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -169,12 +172,40 @@ const handleUserCommand = async (command) => {
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 24px;
+  padding: 0 20px;
+  gap: 24px;
 }
 
+.brand-link,
 .logo-link {
   text-decoration: none;
-  color: var(--color-primary);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  color: var(--text-strong);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: var(--shadow-primary);
+}
+
+.brand-name {
+  font-weight: 800;
+  letter-spacing: 0;
 }
 
 .logo h1 {
@@ -185,15 +216,17 @@ const handleUserCommand = async (command) => {
 
 .nav-menu {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
 }
 
 .nav-item {
   text-decoration: none;
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.92rem;
-  padding: 8px 14px;
+  font-size: 0.9rem;
+  padding: 7px 12px;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
 }
@@ -219,7 +252,7 @@ const handleUserCommand = async (command) => {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: var(--radius-md);
   transition: background-color var(--transition-fast);
 }
@@ -254,14 +287,14 @@ const handleUserCommand = async (command) => {
 .main-content {
   flex: 1;
   padding: 0;
-  background-color: transparent; /* Allow map background to show */
+  background-color: transparent;
 }
 
 .footer {
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.86);
   border-top: 1px solid var(--border-base);
   text-align: center;
-  padding: 18px 0;
+  padding: 14px 0;
 }
 
 .footer-content {
@@ -269,5 +302,37 @@ const handleUserCommand = async (command) => {
   margin: 0 auto;
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .header {
+    height: auto;
+    position: relative;
+  }
+
+  .header-content {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .brand-link {
+    min-width: 0;
+  }
+
+  .nav-menu {
+    order: 3;
+    width: 100%;
+    flex: 0 0 100%;
+    overflow-x: auto;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+  }
+
+  .username {
+    display: none;
+  }
 }
 </style>

@@ -1,197 +1,531 @@
 <template>
-  <div class="home apple-home">
-    <section class="apple-hero">
-      <div class="hero-inner">
-        <h1 class="hero-heading">论文格式修改系统</h1>
-        <p class="hero-subtitle">专业 · 迅捷 · 精准</p>
-        <p class="hero-desc">自动检查排版、引用与页眉页脚，智能修正并导出。将精力，聚焦在研究本身。</p>
-        <div class="hero-cta">
-          <el-button class="hero-btn primary" size="large" @click="go('/upload')">开始格式检查</el-button>
-          <el-button class="hero-btn" size="large" @click="go('/history')">查看历史</el-button>
+  <div class="home submit-home">
+    <section class="hero-shell">
+      <div class="hero-copy">
+        <p class="eyebrow">专业 · 规范 · 智能</p>
+        <h1>提交前，把格式问题全部处理掉</h1>
+        <p class="hero-desc">
+          上传 DOCX/PDF，选择院校规范，系统自动检查页边距、标题层级、引用与页眉页脚，并生成可导出的修正版和检查报告。
+        </p>
+        <div class="hero-actions">
+          <el-button class="primary-action" size="large" @click="go('/upload')">
+            <el-icon><Upload /></el-icon>
+            上传论文
+          </el-button>
+          <el-button class="secondary-action" size="large" @click="go('/history')">
+            <el-icon><Clock /></el-icon>
+            查看历史
+          </el-button>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-head">
+          <span>检查摘要</span>
+          <small>示例报告</small>
+        </div>
+        <div class="summary-grid">
+          <div v-for="item in summary" :key="item.label" class="summary-item">
+            <strong>{{ item.value }}</strong>
+            <span>{{ item.label }}</span>
+          </div>
+        </div>
+        <button class="text-link" type="button" @click="go('/demo/export')">
+          预览导出效果
+          <el-icon><ArrowRight /></el-icon>
+        </button>
+      </div>
+    </section>
+
+    <section class="workflow-strip" aria-label="格式检查流程">
+      <div v-for="(step, index) in steps" :key="step.title" class="workflow-step">
+        <span class="step-index">{{ index + 1 }}</span>
+        <el-icon><component :is="step.icon" /></el-icon>
+        <div>
+          <strong>{{ step.title }}</strong>
+          <p>{{ step.desc }}</p>
         </div>
       </div>
     </section>
 
-    <section class="apple-section">
-      <div class="section-grid">
-        <div class="panel panel-blue">
-          <div class="panel-content">
-            <h2 class="panel-title">一键检查</h2>
-            <p class="panel-desc">上传 DOCX/PDF，即刻扫描页边距、标题层级、行间距与引用格式。</p>
-            <div class="panel-actions">
-              <el-button class="panel-btn primary" @click="go('/upload')">上传论文</el-button>
-            </div>
+    <section class="workspace-grid">
+      <div class="work-panel upload-panel">
+        <div class="panel-head">
+          <span>开始检查</span>
+          <small>支持 DOCX / PDF</small>
+        </div>
+        <button class="dropzone" type="button" @click="go('/upload')">
+          <el-icon><UploadFilled /></el-icon>
+          <strong>上传论文并选择规范</strong>
+          <span>进入上传页后，可选择院校模板或导入 Word 模板。</span>
+        </button>
+        <div class="school-row">
+          <span>常用规范</span>
+          <div>
+            <button type="button" @click="go('/upload')">清华大学 2023</button>
+            <button type="button" @click="go('/upload')">北京大学 2022</button>
+            <button type="button" @click="go('/upload')">自定义模板</button>
           </div>
         </div>
-        <div class="panel panel-mint">
-          <div class="panel-content">
-            <h2 class="panel-title">智能修正</h2>
-            <p class="panel-desc">匹配院校规范模板，自动应用修正方案并可一键导出修正版。</p>
-            <div class="panel-actions">
-              <el-button class="panel-btn" @click="go('/check/preview')">体验修正流程</el-button>
+      </div>
+
+      <div class="work-panel report-panel">
+        <div class="panel-head">
+          <span>报告预览</span>
+          <small>最近一次检查</small>
+        </div>
+        <div class="report-list">
+          <div v-for="issue in issues" :key="issue.name" class="issue-row">
+            <span :class="['issue-dot', issue.type]" />
+            <div>
+              <strong>{{ issue.name }}</strong>
+              <p>{{ issue.desc }}</p>
             </div>
+            <em>{{ issue.count }} 项</em>
           </div>
         </div>
-        <div class="panel panel-pink">
-          <div class="panel-content">
-            <h2 class="panel-title">院校规范库</h2>
-            <p class="panel-desc">已收录 120+ 所高校格式标准，支持自定义模板与导入Word模板。</p>
-            <div class="panel-actions">
-              <el-button class="panel-btn" @click="go('/upload')">选择规范 / 自定义</el-button>
-            </div>
-          </div>
+        <div class="report-actions">
+          <el-button class="secondary-action" @click="go('/check/preview')">体验修正流程</el-button>
+          <el-button class="primary-action" @click="go('/demo/export')">导出报告</el-button>
         </div>
       </div>
     </section>
 
-    <section class="apple-feature">
-      <div class="feature-grid">
-        <div class="feature-item feature-indigo">
-          <h3 class="feature-title">极速与准确</h3>
-          <p class="feature-desc">针对页边距、正文与标题规范、引用标准进行逐项校验与提示。</p>
-          <div class="feature-actions">
-            <el-button class="feature-btn" @click="go('/demo/speed')">查看演示</el-button>
-          </div>
-        </div>
-        <div class="feature-item feature-amber">
-          <h3 class="feature-title">模板与自定义</h3>
-          <p class="feature-desc">内置院校模板，支持 Word 模板导入与表单细粒度设置。</p>
-          <div class="feature-actions">
-            <el-button class="feature-btn" @click="go('/demo/template')">体验模板编辑</el-button>
-          </div>
-        </div>
-        <div class="feature-item feature-emerald">
-          <h3 class="feature-title">整洁的导出</h3>
-          <p class="feature-desc">修正完成后，可直接下载修正版 DOCX，亦可生成报告与历史记录。</p>
-          <div class="feature-actions">
-            <el-button class="feature-btn" @click="go('/demo/export')">预览导出效果</el-button>
-          </div>
-        </div>
+    <section class="command-panel">
+      <div class="command-head">
+        <span>格式检查流程示例</span>
+        <button type="button" @click="go('/demo/speed')">查看演示</button>
       </div>
-    </section>
-
-    <section class="apple-cta">
-      <div class="cta-inner">
-        <h2 class="cta-title">专注内容，让格式更简单</h2>
-        <div class="cta-actions">
-          <el-button class="cta-btn primary" size="large" @click="go('/upload')">立即开始</el-button>
-          <el-button class="cta-btn" size="large" @click="go('/contact')">联系我们</el-button>
-        </div>
-      </div>
+      <pre><code>paperflow read thesis.docx
+paperflow match --school "清华大学" --version "2023"
+paperflow check --show all
+paperflow fix --apply --output thesis_fixed.docx
+paperflow report --format pdf --output report.pdf</code></pre>
     </section>
   </div>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router'
+import {
+  ArrowRight,
+  Clock,
+  DocumentChecked,
+  Download,
+  MagicStick,
+  Upload,
+  UploadFilled
+} from '@element-plus/icons-vue'
+
 const router = useRouter()
-const go = (p) => router.push(p)
+const go = (path) => router.push(path)
+
+const summary = [
+  { label: '总问题', value: '128' },
+  { label: '严重问题', value: '23' },
+  { label: '可自动修正', value: '94' },
+  { label: '院校模板', value: '120+' }
+]
+
+const steps = [
+  { title: '上传', desc: '读取论文内容', icon: Upload },
+  { title: '选择规范', desc: '匹配院校模板', icon: DocumentChecked },
+  { title: '检查修正', desc: '标记并应用修正', icon: MagicStick },
+  { title: '导出', desc: '下载文档与报告', icon: Download }
+]
+
+const issues = [
+  { name: '页边距不符合规范', desc: '正文页边距需按院校模板统一', count: 12, type: 'danger' },
+  { name: '标题层级间距异常', desc: '二级标题前后间距需要调整', count: 8, type: 'warning' },
+  { name: '引用格式需统一', desc: '参考文献编号与正文引用不一致', count: 27, type: 'info' }
+]
 </script>
 
 <style scoped>
-/* 靛蓝学术风首页 */
-.apple-home { background: transparent; }
-.apple-hero {
-  padding: 84px 20px 64px;
-  text-align: center;
-  background:
-    radial-gradient(900px 420px at 50% -20%, rgba(79, 70, 229, 0.08), transparent 70%);
+.submit-home {
+  min-height: 100%;
+  padding: 56px 20px 72px;
+  color: #191713;
+  background: #f7f4ee;
 }
-.hero-inner { max-width: 980px; margin: 0 auto; }
-.hero-heading {
-  margin: 0;
-  font-size: 56px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: var(--text-strong);
-  line-height: 1.1;
+
+.hero-shell,
+.workflow-strip,
+.workspace-grid,
+.command-panel {
+  width: min(1180px, 100%);
+  margin: 0 auto;
 }
-.hero-subtitle {
-  margin: 14px 0 8px;
-  font-size: 22px;
-  color: var(--color-primary);
+
+.hero-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 48px;
+  align-items: center;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: #8a6433;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
-.hero-desc {
-  margin: 0 auto 28px;
+
+.hero-copy h1 {
   max-width: 720px;
-  font-size: 16px;
-  color: var(--text-muted);
-  line-height: 1.7;
+  margin: 0;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: 1.08;
+  letter-spacing: 0;
+  color: #171511;
 }
-.hero-cta { display: inline-flex; gap: 12px; }
-.hero-btn { border-radius: var(--radius-md) !important; padding: 12px 26px !important; font-weight: 600 !important; }
-.hero-btn.primary {
-  background: var(--color-primary) !important;
+
+.hero-desc {
+  max-width: 680px;
+  margin: 22px 0 30px;
+  color: #6e6a61;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.hero-actions,
+.report-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.primary-action,
+.secondary-action {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+.primary-action {
+  border-color: #ad7a3a !important;
+  background: #ad7a3a !important;
   color: #fff !important;
-  border: none !important;
-  box-shadow: var(--shadow-primary);
+  box-shadow: 0 10px 22px rgba(114, 73, 26, 0.16);
 }
-.hero-btn.primary:hover {
-  background: var(--color-primary-hover) !important;
+
+.primary-action:hover {
+  border-color: #93632e !important;
+  background: #93632e !important;
 }
-.apple-section { padding: 32px 20px; background: transparent; }
-.section-grid {
-  max-width: 1200px; margin: 0 auto;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;
+
+.secondary-action {
+  border-color: #d7c9b4 !important;
+  background: #fffaf2 !important;
+  color: #2a2620 !important;
 }
-.panel {
-  border-radius: var(--radius-xl); padding: 30px; min-height: 220px;
-  display: flex; align-items: center;
-  background: var(--bg-card); border: 1px solid var(--border-base);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+
+.summary-card,
+.work-panel,
+.command-panel {
+  border: 1px solid #e4d9c8;
+  border-radius: 8px;
+  background: rgba(255, 252, 247, 0.88);
+  box-shadow: 0 18px 42px rgba(45, 35, 24, 0.06);
 }
-.panel:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-.panel-blue { background: linear-gradient(135deg, var(--color-primary-soft), var(--bg-card)); }
-.panel-mint { background: linear-gradient(135deg, var(--success-soft), var(--bg-card)); }
-.panel-pink { background: linear-gradient(135deg, #FBF5FF, var(--bg-card)); }
-.panel-title { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: var(--text-strong); }
-.panel-desc { margin: 0 0 16px; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
-.panel-btn { border-radius: var(--radius-md) !important; }
-.panel-btn.primary {
-  background: var(--color-primary) !important; color: #fff !important; border: none !important;
+
+.summary-card {
+  padding: 24px;
 }
-.apple-feature { padding: 32px 20px 16px; background: transparent; }
-.feature-grid {
-  max-width: 1200px; margin: 0 auto;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
+
+.summary-head,
+.panel-head,
+.command-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 18px;
+  color: #211d18;
+  font-weight: 800;
 }
-.feature-item {
-  background: var(--bg-card); border: 1px solid var(--border-base);
-  border-radius: var(--radius-lg); padding: 24px;
-  display: flex; flex-direction: column;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+
+.summary-head small,
+.panel-head small {
+  color: #9a9388;
+  font-weight: 600;
 }
-.feature-item:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-.feature-indigo { background: linear-gradient(160deg, var(--color-primary-soft), var(--bg-card)); }
-.feature-amber { background: linear-gradient(160deg, var(--warning-soft), var(--bg-card)); }
-.feature-emerald { background: linear-gradient(160deg, var(--success-soft), var(--bg-card)); }
-.feature-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--text-strong); }
-.feature-desc { margin: 0 0 16px; color: var(--text-muted); line-height: 1.7; font-size: 14px; }
-.feature-actions { margin-top: auto; }
-.feature-btn {
-  border-radius: var(--radius-md) !important;
-  border: 1px solid var(--border-base) !important;
-  background: var(--bg-card) !important;
-  color: var(--color-primary) !important;
-  font-weight: 600 !important;
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
-.feature-btn:hover {
-  background: var(--color-primary-soft) !important;
-  border-color: var(--color-primary) !important;
+
+.summary-item {
+  padding: 18px;
+  border: 1px solid #eadfce;
+  border-radius: 8px;
+  background: #fffdf8;
 }
-.apple-cta { padding: 56px 20px 80px; text-align: center; background: transparent; }
-.cta-inner { max-width: 980px; margin: 0 auto; }
-.cta-title { margin: 0 0 18px; font-size: 28px; font-weight: 800; color: var(--text-strong); }
-.cta-actions { display: inline-flex; gap: 12px; }
-.cta-btn { border-radius: var(--radius-md) !important; padding: 12px 26px !important; font-weight: 600 !important; }
-.cta-btn.primary {
-  background: var(--color-primary) !important; color: #fff !important; border: none !important;
-  box-shadow: var(--shadow-primary);
+
+.summary-item strong {
+  display: block;
+  font-size: 34px;
+  line-height: 1;
+  color: #171511;
 }
-.cta-btn.primary:hover { background: var(--color-primary-hover) !important; }
-@media (max-width: 768px) { .hero-heading { font-size: 36px; } .hero-subtitle { font-size: 18px; } }
+
+.summary-item span {
+  display: block;
+  margin-top: 10px;
+  color: #7c756b;
+}
+
+.text-link,
+.command-head button,
+.school-row button {
+  border: 0;
+  background: transparent;
+  color: #8a6433;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid #e4d9c8;
+  border-radius: 8px;
+  background: #fffaf2;
+}
+
+.workflow-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 46px;
+  border: 1px solid #e4d9c8;
+  border-radius: 8px;
+  background: #fffaf2;
+  overflow: hidden;
+}
+
+.workflow-step {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 20px;
+  border-right: 1px solid #e4d9c8;
+}
+
+.workflow-step:last-child {
+  border-right: 0;
+}
+
+.step-index {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ad7a3a;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.workflow-step .el-icon {
+  color: #8a6433;
+  font-size: 22px;
+}
+
+.workflow-step strong {
+  display: block;
+  color: #211d18;
+}
+
+.workflow-step p {
+  margin: 2px 0 0;
+  color: #7c756b;
+  font-size: 13px;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.work-panel {
+  padding: 24px;
+}
+
+.dropzone {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 220px;
+  padding: 28px;
+  border: 1px dashed #c7ad88;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #211d18;
+  cursor: pointer;
+}
+
+.dropzone .el-icon {
+  margin-bottom: 12px;
+  color: #ad7a3a;
+  font-size: 34px;
+}
+
+.dropzone strong {
+  font-size: 20px;
+}
+
+.dropzone span {
+  margin-top: 8px;
+  color: #7c756b;
+}
+
+.school-row {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.school-row > span {
+  color: #7c756b;
+  font-weight: 700;
+}
+
+.school-row div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.school-row button {
+  padding: 8px 12px;
+  border: 1px solid #e4d9c8;
+  border-radius: 8px;
+  background: #fffdf8;
+}
+
+.report-list {
+  display: grid;
+  gap: 0;
+  border: 1px solid #eadfce;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.issue-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 18px;
+  background: #fffdf8;
+  border-bottom: 1px solid #eadfce;
+}
+
+.issue-row:last-child {
+  border-bottom: 0;
+}
+
+.issue-row p {
+  margin: 4px 0 0;
+  color: #7c756b;
+}
+
+.issue-row em {
+  color: #8a6433;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.issue-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.issue-dot.danger { background: #d85d4a; }
+.issue-dot.warning { background: #d49330; }
+.issue-dot.info { background: #4d82b8; }
+
+.report-actions {
+  margin-top: 18px;
+}
+
+.command-panel {
+  margin-top: 18px;
+  padding: 22px;
+}
+
+.command-head {
+  margin-bottom: 12px;
+}
+
+pre {
+  margin: 0;
+  padding: 22px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #181a1b;
+  color: #f2eadc;
+  line-height: 1.9;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+}
+
+@media (max-width: 960px) {
+  .hero-shell,
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .workflow-step:nth-child(2) {
+    border-right: 0;
+  }
+
+  .summary-card {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 640px) {
+  .submit-home {
+    padding: 36px 16px 52px;
+  }
+
+  .hero-actions,
+  .report-actions {
+    display: grid;
+  }
+
+  .workflow-strip,
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow-step {
+    border-right: 0;
+    border-bottom: 1px solid #e4d9c8;
+  }
+
+  .workflow-step:last-child {
+    border-bottom: 0;
+  }
+}
 </style>

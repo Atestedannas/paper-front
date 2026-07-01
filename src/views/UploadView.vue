@@ -38,10 +38,9 @@
               v-for="uni in filteredUniversities" 
               :key="uni.id" 
               class="uni-card"
-              :style="{ '--card-bg': uni.color || 'linear-gradient(90deg,#6366f1,#8b5cf6)' }"
               @click="selectUniversity(uni)"
             >
-              <div class="card-image" :style="{ background: uni.color || 'linear-gradient(135deg,#6366f1,#8b5cf6)' }">
+              <div class="card-image" :style="uni.color ? { background: uni.color } : undefined">
                 {{ (uni.abbr || uni.name || '').slice(0, 2) }}
               </div>
               <div class="card-content">
@@ -112,7 +111,7 @@
               <el-icon><ArrowLeft /></el-icon> 返回探索
             </el-button>
             <div class="selected-uni-info" v-if="selectedUniversity">
-              <span class="uni-badge" :style="{ background: selectedUniversity.color }">{{ selectedUniversity.abbr }}</span>
+              <span class="uni-badge">{{ selectedUniversity.abbr }}</span>
               <h2>{{ selectedUniversity.name }}</h2>
             </div>
             <div class="selected-uni-info" v-else>
@@ -155,20 +154,20 @@ import { ElMessage } from 'element-plus'
 import { listUniversities } from '../api/universities'
 import { uploadTemplate } from '../api/paper'
 
-// 调色盘：每张卡片随机分配一种渐变
+// 调色盘：靛蓝学术系 — 统一在品牌色范围内变化，保持全站一致性
 const CARD_PALETTES = [
-  'linear-gradient(135deg,#6366f1,#8b5cf6)',  // 靛蓝-紫
-  'linear-gradient(135deg,#3b82f6,#06b6d4)',  // 蓝-青
-  'linear-gradient(135deg,#10b981,#059669)',  // 绿
-  'linear-gradient(135deg,#f59e0b,#ef4444)',  // 橙-红
-  'linear-gradient(135deg,#ec4899,#f43f5e)',  // 粉-玫红
-  'linear-gradient(135deg,#14b8a6,#3b82f6)',  // 青-蓝
-  'linear-gradient(135deg,#8b5cf6,#ec4899)',  // 紫-粉
-  'linear-gradient(135deg,#f97316,#facc15)',  // 橙-黄
-  'linear-gradient(135deg,#0ea5e9,#6366f1)',  // 天蓝-靛
-  'linear-gradient(135deg,#22c55e,#16a34a)',  // 翠绿
-  'linear-gradient(135deg,#a855f7,#6366f1)',  // 紫罗兰
-  'linear-gradient(135deg,#fb923c,#f43f5e)',  // 珊瑚-红
+  'linear-gradient(135deg,#4F46E5,#4338CA)',  // 靛蓝深
+  'linear-gradient(135deg,#6366F1,#4F46E5)',  // 靛蓝亮
+  'linear-gradient(135deg,#0EA5E9,#4F46E5)',  // 天蓝→靛蓝
+  'linear-gradient(135deg,#818CF8,#6366F1)',  // 紫靛
+  'linear-gradient(135deg,#0284C7,#0EA5E9)',  // 海蓝
+  'linear-gradient(135deg,#10B981,#059669)',  // 翡翠绿
+  'linear-gradient(135deg,#F59E0B,#D97706)',  // 琥珀
+  'linear-gradient(135deg,#6366F1,#818CF8)',  // 靛蓝柔和
+  'linear-gradient(135deg,#4F46E5,#0EA5E9)',  // 靛蓝→天蓝
+  'linear-gradient(135deg,#0EA5E9,#06B6D4)',  // 天蓝→青
+  'linear-gradient(135deg,#7C3AED,#4F46E5)',  // 紫罗兰→靛蓝
+  'linear-gradient(135deg,#14B8A6,#0EA5E9)',  // 青绿→天蓝
 ]
 
 // 根据字符串稳定散列，保证同一学校每次刷新颜色一致
@@ -375,9 +374,9 @@ onMounted(() => {
 .content-layer {
   position: relative;
   z-index: 10;
-  max-width: 1280px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 56px 32px 100px;
+  padding: 48px 24px 100px;
 }
 
 /* ============================================================
@@ -385,14 +384,18 @@ onMounted(() => {
    ============================================================ */
 .explore-header {
   text-align: center;
-  margin-bottom: 56px;
+  margin-bottom: 48px;
+  padding: 40px 20px 36px;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-base);
+  box-shadow: var(--shadow-md);
 }
 
 .explore-title {
-  font-size: 2.75rem;
+  font-size: 2.25rem;
   font-weight: 800;
-  margin: 0 0 14px;
-  /* 标题用深色实心，去掉紫蓝渐变文字 */
+  margin: 0 0 10px;
   background: none;
   -webkit-text-fill-color: currentColor;
   color: var(--text-strong);
@@ -401,9 +404,9 @@ onMounted(() => {
 }
 
 .explore-subtitle {
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: var(--text-muted);
-  margin: 0 0 40px;
+  margin: 0 0 32px;
   font-weight: 400;
 }
 
@@ -464,9 +467,9 @@ onMounted(() => {
    ============================================================ */
 .university-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
-  padding: 4px 0 24px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  padding: 4px 0 20px;
 }
 
 /* ---- 卡片 ---- */
@@ -475,13 +478,13 @@ onMounted(() => {
   border-radius: var(--radius-lg);
   padding: 0;
   cursor: pointer;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   border: 1px solid var(--border-base);
 }
 
@@ -491,31 +494,32 @@ onMounted(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 3px;
   background: var(--primary-gradient);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .uni-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
   border-color: var(--color-primary);
 }
 
 .card-image {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 24px 20px 0;
+  margin: 20px 18px 0;
   color: #fff;
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: 1rem;
   background: var(--primary-gradient);
   flex-shrink: 0;
   letter-spacing: -0.02em;
+  box-shadow: var(--shadow-sm);
 }
 
 .card-content {
@@ -665,14 +669,14 @@ onMounted(() => {
 .upload-mode-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 28px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .back-btn {
   font-weight: 600;
-  font-size: 0.95rem;
-  padding: 10px 20px;
+  font-size: 0.9rem;
+  padding: 8px 16px;
   height: auto;
 }
 
