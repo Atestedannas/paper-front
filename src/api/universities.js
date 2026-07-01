@@ -24,7 +24,7 @@ export const getUniversityDetail = (id) => {
 
 export const importUniversityTemplate = (formData) => {
   return request({
-    url: '/api/v1/universities/templates/import',
+    url: '/api/v1/admin/universities/parse-template',
     method: 'POST',
     data: formData,
     headers: { 'Content-Type': 'multipart/form-data' }

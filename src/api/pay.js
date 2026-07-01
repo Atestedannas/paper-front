@@ -76,7 +76,7 @@ export const queryAlipayResult = async (orderId) => {
   try {
     // 使用订单状态查询接口
     const response = await request({
-      url: `/api/order/${orderId}/status`,
+      url: `/api/order/${orderId}`,
       method: 'GET'
     })
     
@@ -94,7 +94,7 @@ export const queryWechatResult = async (orderId) => {
   try {
     // 使用订单状态查询接口
     const response = await request({
-      url: `/api/order/${orderId}/status`,
+      url: `/api/order/${orderId}`,
       method: 'GET'
     })
     
