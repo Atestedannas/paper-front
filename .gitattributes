@@ -1,4 +1,0 @@
-git add .gitattributes
-git commit -m "强制统一换行符为 LF"
-git rm --cached -r .          # 从索引中删除所有文件（不影响本地文件）
-git reset --hard HEAD         # 重新从仓库检出，此时会按 .gitattributes 重新转换换行符

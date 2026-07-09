@@ -107,12 +107,12 @@
             <div v-else-if="qrImageUrl" class="qr-image-wrap">
               <img
                 :src="qrImageUrl"
-                :alt="qrProvider === 'wechat' ? '微信扫码登录' : '支付宝扫码登录'"
+                alt="支付宝扫码登录"
                 class="qr-img"
                 draggable="false"
               />
               <div class="qr-brand" :class="qrProvider">
-                <el-icon size="22"><ChatLineRound v-if="qrProvider === 'wechat'" /><CircleCheck v-else /></el-icon>
+                <el-icon size="22"><CircleCheck /></el-icon>
               </div>
             </div>
 
@@ -123,7 +123,7 @@
           </div>
 
           <p class="qr-tip">
-            {{ qrProvider === 'wechat' ? '请用微信扫一扫登录' : '请用支付宝扫一扫登录' }}
+            请用支付宝扫一扫登录
           </p>
           <p class="qr-tip qr-tip--sub">有效期 {{ QR_EXPIRE_MINUTES }} 分钟，过期请刷新</p>
 
@@ -152,10 +152,10 @@
 <script setup>
 import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Lock, Document, Message, ChatLineRound, CircleCheck, Loading, View, Refresh } from '@element-plus/icons-vue'
+import { Lock, Document, Message, CircleCheck, Loading, View, Refresh } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
-import { getWeChatLoginUrl, createAlipayQrSession, getAlipayQrSessionStatus } from '../api/auth'
+import { createAlipayQrSession, getAlipayQrSessionStatus } from '../api/auth'
 
 const router = useRouter()
 const route = useRoute()
@@ -166,14 +166,13 @@ const activeTab = ref('account')
 const showPassword = ref(false)
 
 // QR 状态
-const qrProvider = ref('wechat')   // 当前显示哪个平台的二维码
+const qrProvider = ref('alipay')   // 扫码登录固定使用支付宝
 const qrLoading = ref(false)
 const qrError = ref('')
 const qrImageUrl = ref('')         // 渲染用的二维码图片 URL
 const qrAuthUrl = ref('')          // 供直接跳转
 const qrSessionId = ref('')
 const QR_EXPIRE_MINUTES = 5
-const WECHAT_OAUTH_STATE_KEY = 'oauth_state_wechat'
 const ALIPAY_QR_POLL_MS = 2000
 let qrTimer = null
 let qrPollTimer = null
@@ -273,29 +272,14 @@ const loadQrCode = async (provider) => {
   clearQrPolling()
 
   try {
-    let result
-    if (provider === 'wechat') {
-      result = await getWeChatLoginUrl()
-    } else {
-      result = await createAlipayQrSession()
-    }
+    const result = await createAlipayQrSession()
     const authUrl = result?.auth_url
-    const state = result?.state
     const sessionId = result?.session_id
     if (!authUrl) {
-      qrError.value = provider === 'wechat'
-        ? '微信登录暂未配置，请联系管理员'
-        : '支付宝登录暂未配置，请联系管理员'
+      qrError.value = '支付宝登录暂未配置，请联系管理员'
       return
     }
-    if (provider === 'wechat' && state) {
-      sessionStorage.setItem(WECHAT_OAUTH_STATE_KEY, state)
-    } else if (provider === 'wechat') {
-      sessionStorage.removeItem(WECHAT_OAUTH_STATE_KEY)
-    }
-    if (provider === 'alipay') {
-      qrSessionId.value = sessionId || ''
-    }
+    qrSessionId.value = sessionId || ''
     qrAuthUrl.value = authUrl
     // 保存跳转后的 redirect 目标
     const redirect = router.currentRoute.value.query.redirect || '/'
@@ -308,12 +292,10 @@ const loadQrCode = async (provider) => {
       qrImageUrl.value = ''
       clearQrPolling()
     }, QR_EXPIRE_MINUTES * 60 * 1000)
-    if (provider === 'alipay') {
-      if (qrSessionId.value) {
-        scheduleAlipayQrPoll()
-      } else {
-        qrError.value = ''
-      }
+    if (qrSessionId.value) {
+      scheduleAlipayQrPoll()
+    } else {
+      qrError.value = ''
     }
   } catch (err) {
     const errMsg = err?.response?.data?.msg || err?.response?.data?.message || err?.message || '获取二维码失败，请重试'
@@ -335,7 +317,7 @@ watch(qrProvider, (p) => {
   if (activeTab.value === 'qr') loadQrCode(p)
 })
 
-// 切到扫码 tab 时自动加载微信 QR
+// 切到扫码 tab 时自动加载支付宝 QR
 watch(activeTab, (tab) => {
   if (tab === 'qr') loadQrCode(qrProvider.value)
 })
@@ -346,7 +328,7 @@ onMounted(() => {
   const remembered = localStorage.getItem('remembered_email')
   if (remembered) { loginForm.email = remembered; loginForm.remember = true }
 
-  const provider = route.query.provider === 'alipay' ? 'alipay' : 'wechat'
+  const provider = 'alipay'
   if (route.query.tab === 'qr' || route.query.oauth_error) {
     qrProvider.value = provider
     activeTab.value = 'qr'

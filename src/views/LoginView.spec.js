@@ -19,4 +19,10 @@ describe('LoginView alipay qr login state', () => {
     expect(loginViewSource).toContain('getAlipayQrSessionStatus(qrSessionId.value)')
     expect(loginViewSource).not.toContain('auth.alipay.com/login/index.htm')
   })
+
+  it('uses alipay as the only scan-login provider by default', () => {
+    expect(loginViewSource).toContain("const qrProvider = ref('alipay')")
+    expect(loginViewSource).toContain("const provider = 'alipay'")
+    expect(loginViewSource).not.toContain('getWeChatLoginUrl')
+  })
 })
