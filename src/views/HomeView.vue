@@ -3,7 +3,7 @@
     <section class="hero-shell">
       <div class="hero-copy">
         <p class="eyebrow">专业 · 规范 · 智能</p>
-        <h1>提交前，把格式问题全部处理掉</h1>
+        <h1>告别格式焦虑，论文无忧提交</h1>
         <p class="hero-desc">
           上传 DOCX/PDF，选择院校规范，系统自动检查页边距、标题层级、引用与页眉页脚，并生成可导出的修正版和检查报告。
         </p>

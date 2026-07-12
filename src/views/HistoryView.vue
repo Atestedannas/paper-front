@@ -279,11 +279,30 @@ onMounted(() => {
 }
 
 /* 分段控制器：去掉胶囊，与登录页一致的靛蓝分段 */
-.segmented :deep(.el-segmented) {
-  background: var(--bg-muted);
+.history-tabs :deep(.el-segmented.segmented) {
+  --el-segmented-color: var(--text-strong);
+  --el-segmented-bg-color: var(--color-primary-soft);
+  --el-segmented-item-selected-bg-color: var(--color-primary);
+  --el-segmented-item-selected-color: #fff;
+  --el-segmented-item-hover-color: var(--text-strong);
+  --el-segmented-item-hover-bg-color: rgba(173, 122, 58, 0.12);
+  --el-segmented-padding: 4px;
   border: 1px solid var(--border-base);
   border-radius: var(--radius-md);
-  padding: 3px;
+  font-weight: 700;
+}
+
+.history-tabs :deep(.el-segmented__item) {
+  min-width: 110px;
+  min-height: 36px;
+}
+
+.history-tabs :deep(.el-segmented__item.is-selected) {
+  color: #fff;
+}
+
+.history-tabs :deep(.el-segmented__item:not(.is-selected)) {
+  color: var(--text-strong);
 }
 
 .toolbar {
