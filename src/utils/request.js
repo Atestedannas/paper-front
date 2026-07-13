@@ -64,8 +64,9 @@ request.interceptors.response.use(
   },
   async error => {
     const originalRequest = error.config
+    const isLoginRequest = originalRequest?.url === '/api/auth/login'
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !isLoginRequest && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           subscribeTokenRefresh((newToken) => {
@@ -96,11 +97,13 @@ request.interceptors.response.use(
     if (error.response) {
       switch (error.response.status) {
         case 401:
-          ElMessage.error('登录已过期，请重新登录')
-          tokenManager.clearTokens()
-          localStorage.removeItem('user')
-          if (router.currentRoute.value.path !== '/login' && router.currentRoute.value.path !== '/admin/login') {
-            router.push('/login')
+          if (!isLoginRequest) {
+            ElMessage.error('登录已过期，请重新登录')
+            tokenManager.clearTokens()
+            localStorage.removeItem('user')
+            if (router.currentRoute.value.path !== '/login' && router.currentRoute.value.path !== '/admin/login') {
+              router.push('/login')
+            }
           }
           break
         case 403:

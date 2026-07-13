@@ -690,7 +690,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .main-content :where(.login-box, .forgot-password-box, .callback-card, .result-card),
-:where(.admin-login-container) :where(.login-wrapper, .login-card) {
+:where(.admin-login-container) .login-card {
   background: var(--bg-card) !important;
   border: 1px solid var(--border-base) !important;
   border-radius: var(--radius-xl) !important;
