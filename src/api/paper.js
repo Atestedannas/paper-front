@@ -36,12 +36,13 @@ export const downloadPaperJob = (jobId) => {
   })
 }
 
-export const getPapers = (params) => {
-  return request({
+export const getPapers = async (params) => {
+  const response = await request({
     url: '/api/v1/papers',
     method: 'GET',
     params
   })
+  return Array.isArray(response) ? response : (response?.papers || response?.list || [])
 }
 
 export const getPaperById = (id) => {

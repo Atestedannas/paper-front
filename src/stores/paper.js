@@ -40,7 +40,7 @@ export const usePaperStore = defineStore('paper', {
       this.loading = true
       try {
         const response = await getPapers()
-        this.papers = response.data
+        this.papers = response
         return response
       } catch (error) {
         throw error

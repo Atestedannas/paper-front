@@ -1,672 +1,193 @@
 <template>
-  <div class="export-result-view">
-    <div class="page-header">
-      <h1>结果导出</h1>
-      <p class="page-description">导出论文格式检查结果和修正后的文档</p>
-    </div>
-    
-    <div class="export-content">
-      <!-- 论文信息卡片 -->
-      <el-card class="paper-card" shadow="hover">
-        <div class="paper-info">
-          <div class="paper-title">
-            <h3>{{ paperInfo.title || '论文标题' }}</h3>
-            <el-tag :type="getStatusType(paperInfo.status)">
-              {{ getStatusText(paperInfo.status) }}
-            </el-tag>
-          </div>
-          <div class="paper-meta">
-            <div class="meta-item">
-              <span class="label">文件类型：</span>
-              <span class="value">{{ paperInfo.fileType || '未知' }}</span>
-            </div>
-            <div class="meta-item">
-              <span class="label">上传时间：</span>
-              <span class="value">{{ formatDate(paperInfo.uploadTime) }}</span>
-            </div>
-            <div class="meta-item">
-              <span class="label">检查时间：</span>
-              <span class="value">{{ formatDate(paperInfo.checkTime) }}</span>
-            </div>
-          </div>
-        </div>
-      </el-card>
-      
-      <!-- 导出选项 -->
-      <div class="export-options">
-        <h3>导出选项</h3>
-        
-        <div class="option-group">
-          <h4>文档导出</h4>
-          <div class="option-cards">
-            <el-card
-              class="option-card"
-              shadow="hover"
-              @click="executeExport('corrected')"
-            >
-              <div class="card-content">
-                <div class="card-icon">📄</div>
-                <div class="card-text">
-                  <h5>修正后的论文文档</h5>
-                  <p>导出已应用所有修正建议的最终版本</p>
-                </div>
-                <div class="card-arrow">→</div>
-              </div>
-            </el-card>
-            
-            <el-card 
-              class="option-card" 
-              shadow="hover" 
-              @click="exportOriginalDocument"
-            >
-              <div class="card-content">
-                <div class="card-icon">📋</div>
-                <div class="card-text">
-                  <h5>原始论文文档</h5>
-                  <p>导出上传时的原始版本</p>
-                </div>
-                <div class="card-arrow">→</div>
-              </div>
-            </el-card>
-          </div>
-        </div>
-        
-        <div class="option-group">
-          <h4>报告导出</h4>
-          <div class="option-cards">
-            <el-card
-              class="option-card"
-              shadow="hover"
-              @click="executeExport('report')"
-            >
-              <div class="card-content">
-                <div class="card-icon">📊</div>
-                <div class="card-text">
-                  <h5>格式检查报告</h5>
-                  <p>导出详细的格式检查结果报告</p>
-                </div>
-                <div class="card-arrow">→</div>
-              </div>
-            </el-card>
-            
-            <el-card
-              class="option-card"
-              shadow="hover"
-              @click="executeExport('correction-report')"
-            >
-              <div class="card-content">
-                <div class="card-icon">✅</div>
-                <div class="card-text">
-                  <h5>修正建议报告</h5>
-                  <p>导出所有修正建议的详细报告</p>
-                </div>
-                <div class="card-arrow">→</div>
-              </div>
-            </el-card>
-          </div>
-        </div>
-        
-        <div class="option-group">
-          <h4>批量导出</h4>
-          <div class="option-cards">
-            <el-card
-              class="option-card"
-              shadow="hover"
-              @click="executeExport('all')"
-            >
-              <div class="card-content">
-                <div class="card-icon">📦</div>
-                <div class="card-text">
-                  <h5>完整导出包</h5>
-                  <p>导出所有文档和报告的完整包</p>
-                </div>
-                <div class="card-arrow">→</div>
-              </div>
-            </el-card>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 导出设置 -->
-      <div class="export-settings">
-        <h3>导出设置</h3>
-        <div class="settings-grid">
-          <div class="setting-item">
-            <label class="setting-label">文件格式：</label>
-            <el-select v-model="exportFormat" placeholder="选择导出格式">
-              <el-option label="DOCX (Microsoft Word)" value="docx" />
-              <el-option label="PDF (Adobe PDF)" value="pdf" />
-              <el-option label="TXT (纯文本)" value="txt" />
-              <el-option label="HTML (网页格式)" value="html" />
-            </el-select>
-          </div>
-          
-          <div class="setting-item">
-            <label class="setting-label">包含内容：</label>
-            <el-checkbox-group v-model="includedContent">
-              <el-checkbox label="检查摘要">检查摘要</el-checkbox>
-              <el-checkbox label="详细问题列表">详细问题列表</el-checkbox>
-              <el-checkbox label="修正建议">修正建议</el-checkbox>
-              <el-checkbox label="修正前后对比">修正前后对比</el-checkbox>
-            </el-checkbox-group>
-          </div>
-          
-          <div class="setting-item">
-            <label class="setting-label">文件名：</label>
-            <el-input 
-              v-model="fileName" 
-              placeholder="输入导出文件名"
-              :suffix-icon="Document"
-            />
-          </div>
-        </div>
-      </div>
-      
-      <!-- 导出进度 -->
-      <div class="export-progress" v-if="exporting">
-        <h3>导出进度</h3>
-        <div class="progress-content">
-          <el-progress 
-            :percentage="progressPercentage" 
-            :status="progressStatus"
-            :stroke-width="8"
-          />
-          <div class="progress-text">
-            <span>{{ progressText }}</span>
-            <span v-if="estimatedTime">预计剩余时间：{{ estimatedTime }}</span>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 底部操作栏 -->
-      <div class="action-bar">
-        <el-button type="primary" size="large" @click="executeExport('all')" :loading="exporting">
-          导出完整包
-        </el-button>
-        <el-button size="large" @click="backToCorrection">
-          返回修正页面
-        </el-button>
-        <el-button size="large" @click="backToHome">
-          返回首页
-        </el-button>
-      </div>
-    </div>
+  <div class="export-view">
+    <div class="export-workbench">
+      <header class="export-heading">
+        <p class="eyebrow">EXPORT CENTER</p>
+        <h1>整洁的导出</h1>
+        <p>一键导出修正版 DOCX · 检查报告 · 格式对比记录</p>
+      </header>
 
+      <section class="stats-grid" aria-label="修正统计">
+        <article class="stat-tile"><strong class="green">{{ fixedCount }}</strong><span>已修正问题</span></article>
+        <article class="stat-tile"><strong class="blue">{{ pendingCount }}</strong><span>需人工确认</span></article>
+        <article class="stat-tile"><strong class="purple">{{ complianceRate }}%</strong><span>格式合规率</span></article>
+        <article class="stat-tile"><strong class="orange">4</strong><span>可导出格式</span></article>
+      </section>
+
+      <div class="export-grid">
+        <aside class="options-panel">
+          <div class="panel-title"><el-icon><Download /></el-icon><h2>导出选项</h2></div>
+          <button v-for="option in exportOptions" :key="option.value" type="button" class="export-option" :class="{ selected: selectedExport === option.value }" @click="selectedExport = option.value">
+            <span class="option-icon" :class="option.tone"><el-icon><component :is="option.icon" /></el-icon></span>
+            <span class="option-copy"><strong>{{ option.title }}</strong><small>{{ option.description }}</small></span>
+            <el-icon v-if="selectedExport === option.value" class="selected-icon"><CircleCheckFilled /></el-icon>
+          </button>
+
+          <div class="export-settings">
+            <label><span>文件名</span><el-input v-model="fileName" /></label>
+            <label class="switch-row"><span>包含封面</span><el-switch v-model="includeCover" /></label>
+            <label class="switch-row"><span>附修正说明</span><el-switch v-model="includeNotes" /></label>
+          </div>
+
+          <el-button class="export-button" type="primary" :loading="exporting" :icon="Download" @click="executeSelectedExport">立即导出</el-button>
+          <el-progress v-if="exporting" :percentage="progressPercentage" :status="progressStatus" :stroke-width="6" />
+        </aside>
+
+        <main class="preview-column">
+          <section class="preview-panel">
+            <div class="panel-title preview-title"><div><el-icon><Document /></el-icon><h2>修正版预览</h2></div><span class="ready-chip">已就绪</span></div>
+            <div class="document-preview">
+              <div class="paper-page">
+                <h3>{{ paperInfo.title || '论文标题' }}</h3>
+                <p class="paper-school">{{ paperInfo.school || '论文格式修改系统' }}</p>
+                <div class="paper-divider"></div>
+                <h4>摘 要</h4>
+                <p>系统已完成论文结构识别、样式检查与自动修正。导出的修正版保留原始论文内容，并应用所选学校模板规范。</p>
+                <h4>1. 引言</h4>
+                <p>下方展示部分修正摘要。完整内容与格式差异可在导出的检查报告中查看。</p>
+                <div v-for="(item, index) in previewCorrections" :key="index" class="correction-note"><el-icon><CircleCheckFilled /></el-icon><span>{{ correctionLabel(item, index) }}</span></div>
+                <div v-if="!previewCorrections.length" class="correction-note"><el-icon><CircleCheckFilled /></el-icon><span>文档结构和基础样式已完成检查</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="summary-panel">
+            <div class="panel-title"><el-icon><DataAnalysis /></el-icon><h2>修正摘要</h2></div>
+            <div class="summary-grid">
+              <div><strong class="green">{{ fixedCount }}</strong><span>已自动修正</span></div>
+              <div><strong class="orange">{{ pendingCount }}</strong><span>待确认</span></div>
+              <div><strong class="blue">{{ differenceCount }}</strong><span>格式差异</span></div>
+              <div><strong class="purple">{{ complianceRate }}%</strong><span>合规率</span></div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <div class="bottom-actions"><el-button @click="router.push({ name: 'format-correction', params: { paperId } })">返回修正</el-button><el-button @click="router.push('/history')">查看历史</el-button></div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { CircleCheckFilled, Coin, DataAnalysis, Document, Download, Monitor } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { Document } from '@element-plus/icons-vue'
-import {
-  getPaperById,
-  getCheckResult,
-  getFormatComparison,
-  getPaperFile,
-  exportCorrectedPaper,
-  exportCheckReport,
-  exportCheckReportHtml
-} from '../api/paper'
+import { exportCheckReport, exportCheckReportHtml, exportCorrectedPaper, getCheckResult, getFormatComparison, getPaperById, getPaperFile } from '../api/paper'
 
 const route = useRoute()
 const router = useRouter()
 const paperId = ref(route.params.paperId)
 const latestCheckResultId = ref('')
 const comparisonData = ref({ differences: [], corrections: [] })
-
-// 论文信息
-const paperInfo = ref({
-  title: '',
-  fileType: '',
-  uploadTime: '',
-  checkTime: '',
-  status: ''
-})
-
-// 导出设置
-const exportFormat = ref('docx')
-const includedContent = ref(['检查摘要', '详细问题列表', '修正建议'])
-const fileName = ref('论文格式检查报告')
-
-// 导出状态
+const paperInfo = ref({ title: '', fileType: '', uploadTime: '', checkTime: '', status: '', school: '' })
+const fileName = ref('论文修正版')
+const includeCover = ref(true)
+const includeNotes = ref(false)
+const selectedExport = ref('corrected')
 const exporting = ref(false)
 const progressPercentage = ref(0)
 const progressStatus = ref('')
-const progressText = ref('')
-const estimatedTime = ref('')
 
-// 方法
-const getStatusType = (status) => {
-  const statusMap = {
-    'uploaded': 'info',
-    'processing': 'warning',
-    'checking': 'warning',
-    'checked': 'success',
-    'corrected': 'success',
-    'failed': 'danger'
-  }
-  return statusMap[status] || 'info'
-}
+const exportOptions = [
+  { value: 'corrected', title: '修正版 DOCX', description: '完整格式已修正的 Word 文档', icon: Document, tone: 'blue-soft' },
+  { value: 'original', title: '原始 DOCX', description: '保留上传时的原始论文', icon: Document, tone: 'red-soft' },
+  { value: 'html', title: 'HTML 检查报告', description: '可在浏览器中直接查看', icon: Monitor, tone: 'yellow-soft' },
+  { value: 'json', title: '差异数据 JSON', description: '供二次处理或系统集成', icon: Coin, tone: 'purple-soft' }
+]
 
-const getStatusText = (status) => {
-  const statusMap = {
-    'uploaded': '已上传',
-    'processing': '处理中',
-    'checking': '检查中',
-    'checked': '已检查',
-    'corrected': '已修正',
-    'failed': '处理失败'
-  }
-  return statusMap[status] || '未知'
-}
+const corrections = computed(() => comparisonData.value.corrections || [])
+const differences = computed(() => comparisonData.value.differences || [])
+const fixedCount = computed(() => corrections.value.filter(item => item.is_applied ?? item.isApplied ?? true).length)
+const pendingCount = computed(() => corrections.value.filter(item => !(item.is_applied ?? item.isApplied ?? true)).length)
+const differenceCount = computed(() => differences.value.length)
+const complianceRate = computed(() => {
+  const total = fixedCount.value + pendingCount.value + differenceCount.value
+  return total ? Math.max(0, Math.round((1 - pendingCount.value / total) * 1000) / 10) : 100
+})
+const previewCorrections = computed(() => corrections.value.slice(0, 3))
 
-const formatDate = (dateString) => {
-  if (!dateString) return ''
-  const date = new Date(dateString)
-  return date.toLocaleString('zh-CN')
-}
-
-const normalizeCheckResult = (result) => {
-  if (Array.isArray(result)) {
-    return result.length > 0 ? result[0] : null
-  }
-  return result || null
-}
-
-const parseFileExt = (contentType = '', fallback = 'docx') => {
-  const type = String(contentType).toLowerCase()
-  if (type.includes('pdf')) return 'pdf'
-  if (type.includes('word') || type.includes('officedocument')) return 'docx'
-  return fallback
-}
-
+const correctionLabel = (item, index) => item.description || item.message || item.correction_type || `格式问题 ${index + 1} 已修正`
+const normalizeCheckResult = result => Array.isArray(result) ? result[0] : result
 const downloadBlob = (blob, filename) => {
-  const url = window.URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  window.URL.revokeObjectURL(url)
+  const url = URL.createObjectURL(blob)
+  const link = Object.assign(document.createElement('a'), { href: url, download: filename })
+  link.click(); URL.revokeObjectURL(url)
 }
 
-const exportReportFile = async (type) => {
-  const baseName = fileName.value || '论文格式报告'
-  const format = exportFormat.value
-  const reportType = type === 'correction-report' ? 'correction-report' : 'report'
-  const hasCheckResult = Boolean(latestCheckResultId.value)
-  if (!hasCheckResult) {
-    throw new Error('缺少检查结果，无法导出报告')
-  }
-
-  if (format === 'html') {
-    const response = await exportCheckReportHtml(paperId.value, {
-      check_result_id: latestCheckResultId.value,
-      type: reportType
-    })
-    downloadBlob(response.data, `${baseName}.html`)
-    return
-  }
-
-  if (format === 'txt' || format === 'docx' || format === 'pdf' || format === 'json') {
-    if (format === 'docx' || format === 'pdf') {
-      ElMessage.info('当前报告导出暂不支持该格式，已回退为 TXT')
-    }
-
-    const targetFormat = format === 'json' ? 'json' : 'txt'
-    const response = await exportCheckReport(paperId.value, {
-      check_result_id: latestCheckResultId.value,
-      type: reportType,
-      format: targetFormat
-    })
-    const ext = targetFormat === 'json' ? 'json' : 'txt'
-    downloadBlob(response.data, `${baseName}.${ext}`)
-    return
-  }
-
-  throw new Error('暂不支持该导出格式')
-}
-
-const exportCorrectedDocumentFile = async () => {
+const exportCorrected = async () => {
   const response = await exportCorrectedPaper(paperId.value)
-  const contentType = response?.headers?.['content-type'] || ''
-  const ext = parseFileExt(contentType, 'docx')
-  downloadBlob(response.data, `修正后_${paperInfo.value.title || paperId.value}.${ext}`)
+  downloadBlob(response?.data instanceof Blob ? response.data : response, `${fileName.value || '论文修正版'}.docx`)
 }
-
-const exportOriginalDocumentFile = async () => {
+const exportOriginal = async () => {
   const response = await getPaperFile(paperId.value)
-  const contentType = response?.headers?.['content-type'] || ''
-  const ext = parseFileExt(contentType, 'docx')
-  downloadBlob(response.data, `原始论文_${paperInfo.value.title || paperId.value}.${ext}`)
+  downloadBlob(response?.data instanceof Blob ? response.data : response, `原始论文_${paperInfo.value.title || paperId.value}.docx`)
+}
+const exportHtml = async () => {
+  if (!latestCheckResultId.value) throw new Error('暂无检查结果，无法导出报告')
+  const response = await exportCheckReportHtml(paperId.value, { check_result_id: latestCheckResultId.value, include_cover: includeCover.value, include_notes: includeNotes.value })
+  downloadBlob(response?.data instanceof Blob ? response.data : response, `${fileName.value || '格式检查报告'}.html`)
+}
+const exportJson = async () => {
+  if (!latestCheckResultId.value) throw new Error('暂无检查结果，无法导出差异数据')
+  const response = await exportCheckReport(paperId.value, { check_result_id: latestCheckResultId.value, format: 'json' })
+  downloadBlob(response?.data instanceof Blob ? response.data : response, `${fileName.value || '格式差异'}.json`)
 }
 
-const executeExport = async (type) => {
-  exporting.value = true
-  progressPercentage.value = 20
-  progressStatus.value = ''
-  progressText.value = '准备导出数据...'
-
+const executeSelectedExport = async () => {
+  exporting.value = true; progressPercentage.value = 24; progressStatus.value = ''
   try {
-    if (type === 'corrected') {
-      await exportCorrectedDocumentFile()
-      ElMessage.success('修正后论文导出成功')
-    } else if (type === 'original') {
-      await exportOriginalDocumentFile()
-      ElMessage.success('原始论文导出成功')
-    } else if (type === 'report' || type === 'correction-report') {
-      await exportReportFile(type)
-      ElMessage.success('报告导出成功')
-    } else if (type === 'all') {
-      await exportCorrectedDocumentFile()
-      await exportOriginalDocumentFile()
-      await exportReportFile('report')
-      await exportReportFile('correction-report')
-      ElMessage.success('完整导出已完成')
-    } else {
-      ElMessage.warning('暂不支持该导出类型')
-    }
-    progressPercentage.value = 100
-    progressStatus.value = 'success'
-    progressText.value = '导出完成'
-  } catch (error) {
-    progressStatus.value = 'exception'
-    progressText.value = '导出失败'
-    ElMessage.error('导出失败：' + (error.message || '请稍后重试'))
-  } finally {
-    setTimeout(() => {
-      exporting.value = false
-      progressPercentage.value = 0
-      progressStatus.value = ''
-      progressText.value = ''
-    }, 600)
-  }
-}
-
-const exportOriginalDocument = () => {
-  executeExport('original')
-}
-
-const backToCorrection = () => {
-  router.push({ 
-    name: 'format-correction', 
-    params: { paperId: paperId.value } 
-  })
-}
-
-const backToHome = () => {
-  router.push('/')
+    if (selectedExport.value === 'corrected') await exportCorrected()
+    if (selectedExport.value === 'original') await exportOriginal()
+    if (selectedExport.value === 'html') await exportHtml()
+    if (selectedExport.value === 'json') await exportJson()
+    progressPercentage.value = 100; progressStatus.value = 'success'; ElMessage.success('导出已开始')
+  } catch (error) { progressPercentage.value = 100; progressStatus.value = 'exception'; ElMessage.error(`导出失败：${error.message}`) }
+  finally { window.setTimeout(() => { exporting.value = false; progressPercentage.value = 0; progressStatus.value = '' }, 700) }
 }
 
 const loadExportData = async () => {
   if (!paperId.value) return
-  try {
-    const paperRes = await getPaperById(paperId.value)
-    if (paperRes) {
-      paperInfo.value = {
-        title: paperRes.title || paperRes.file_name || '未命名论文',
-        fileType: paperRes.filename?.split('.').pop()?.toUpperCase() || paperRes.file_type || '未知',
-        uploadTime: paperRes.created_at || paperRes.upload_time || '',
-        checkTime: paperRes.updated_at || '',
-        status: paperRes.status || ''
-      }
-      fileName.value = `${paperInfo.value.title || '论文'}_格式报告`
+  if (import.meta.env.DEV && route.query.ui_preview === '1') {
+    paperInfo.value = { title: '基于深度学习的图像分类研究', fileType: 'docx', status: 'corrected', school: '北京理工大学 · 计算机科学与技术学院' }
+    fileName.value = '修正版_基于深度学习的图像分类研究'
+    latestCheckResultId.value = 'preview-result'
+    comparisonData.value = {
+      differences: [{ type: 'font' }, { type: 'spacing' }],
+      corrections: [
+        { description: '标题字号：已修正 16pt → 14pt', is_applied: true },
+        { description: '正文行距：已统一为 1.5 倍', is_applied: true },
+        { description: '目录页码：已自动更新', is_applied: true }
+      ]
     }
-
-    const checkResultRes = await getCheckResult(paperId.value)
-    const latest = normalizeCheckResult(checkResultRes)
-    if (latest?.id) {
-      latestCheckResultId.value = latest.id
-      const comparison = await getFormatComparison(paperId.value, latest.id)
-      comparisonData.value = {
-        differences: comparison?.differences || [],
-        corrections: comparison?.corrections || []
-      }
-      paperInfo.value.checkTime = latest.created_at || paperInfo.value.checkTime
-    }
-  } catch (error) {
-    ElMessage.error('加载导出数据失败：' + (error.message || '请稍后重试'))
+    return
   }
+  try {
+    const paper = await getPaperById(paperId.value)
+    paperInfo.value = { title: paper?.title || paper?.file_name || '未命名论文', fileType: paper?.file_type || 'docx', uploadTime: paper?.created_at || '', checkTime: paper?.updated_at || '', status: paper?.status || '', school: paper?.selected_template?.name || '' }
+    fileName.value = `${paperInfo.value.title}_修正版`
+    const latest = normalizeCheckResult(await getCheckResult(paperId.value))
+    if (!latest?.id) return
+    latestCheckResultId.value = latest.id
+    const comparison = await getFormatComparison(paperId.value, latest.id)
+    comparisonData.value = { differences: comparison?.differences || [], corrections: comparison?.corrections || [] }
+  } catch (error) { ElMessage.error(`加载导出数据失败：${error.message}`) }
 }
 
-onMounted(async () => {
-  await loadExportData()
-})
+onMounted(loadExportData)
 </script>
 
 <style scoped>
-.export-result-view {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-}
-
-.page-header {
-  text-align: center;
-  margin-bottom: 40px;
-}
-
-.page-header h1 {
-  font-size: 36px;
-  font-weight: 600;
-  color: var(--text-strong);
-  margin-bottom: 12px;
-}
-
-.page-description {
-  font-size: 16px;
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-.paper-card {
-  margin-bottom: 40px;
-}
-
-.paper-info {
-  padding: 20px;
-}
-
-.paper-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.paper-title h3 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-strong);
-  margin: 0;
-}
-
-.paper-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.meta-item {
-  display: flex;
-  align-items: center;
-}
-
-.meta-item .label {
-  color: var(--text-muted);
-  font-weight: 500;
-  margin-right: 8px;
-}
-
-.meta-item .value {
-  color: var(--text-base);
-  font-weight: 600;
-}
-
-.export-options {
-  background: white;
-  border-radius: 12px;
-  padding: 30px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  margin-bottom: 40px;
-}
-
-.export-options h3 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-strong);
-  margin-bottom: 24px;
-}
-
-.option-group {
-  margin-bottom: 32px;
-}
-
-.option-group h4 {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-base);
-  margin-bottom: 16px;
-}
-
-.option-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-}
-
-.option-card {
-  cursor: pointer;
-  transition: var(--transition-normal);
-}
-
-.option-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.card-content {
-  display: flex;
-  align-items: center;
-  padding: 20px;
-}
-
-.card-icon {
-  font-size: 32px;
-  margin-right: 16px;
-}
-
-.card-text {
-  flex: 1;
-}
-
-.card-text h5 {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-strong);
-  margin-bottom: 4px;
-}
-
-.card-text p {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-.card-arrow {
-  font-size: 20px;
-  color: var(--text-faint);
-}
-
-.export-options {
-  background: var(--bg-card);
-  border-radius: var(--radius-md);
-  padding: 30px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 40px;
-}
-
-.export-settings h3 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-strong);
-  margin-bottom: 24px;
-}
-
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
-}
-
-.setting-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.setting-label {
-  font-weight: 600;
-  color: var(--text-base);
-}
-
-.export-progress {
-  background: var(--bg-card);
-  border-radius: var(--radius-md);
-  padding: 30px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 40px;
-}
-
-.export-progress h3 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-strong);
-  margin-bottom: 24px;
-}
-
-.progress-content {
-  padding: 20px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-sm);
-}
-
-.progress-text {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.action-bar {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  padding: 30px 0;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .export-result-view {
-    padding: 20px 16px;
-  }
-  
-  .page-header h1 {
-    font-size: 28px;
-  }
-  
-  .option-cards {
-    grid-template-columns: 1fr;
-  }
-  
-  .settings-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .action-bar {
-    flex-direction: column;
-  }
-}
+.export-view { min-height: calc(100vh - 64px); padding: 48px 24px 72px; background: #f5f7fa; }
+.export-workbench { width: min(1320px, 100%); margin: 0 auto; }
+.export-heading { text-align: center; margin-bottom: 38px; }.eyebrow { margin: 0 0 8px; color: #98a2b3; font-size: 12px; font-weight: 750; }.export-heading h1 { margin: 0; font-size: 44px; line-height: 1.15; font-weight: 820; color: #101828; }.export-heading > p:last-child { margin: 12px 0 0; color: #667085; font-size: 17px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }.stat-tile { min-height: 132px; display: grid; place-content: center; gap: 10px; text-align: center; background: #fff; border: 1px solid #e4e7ec; border-radius: 8px; }.stat-tile strong { font-size: 34px; line-height: 1; }.stat-tile span { color: #98a2b3; font-size: 14px; }
+.green { color: #12b76a; }.blue { color: #3b82f6; }.purple { color: #8b5cf6; }.orange { color: #f79009; }
+.export-grid { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 28px; align-items: start; }.options-panel, .preview-panel, .summary-panel { background: #fff; border: 1px solid #e4e7ec; border-radius: 8px; box-shadow: 0 12px 30px rgba(16,24,40,.05); }.options-panel { padding: 24px; position: sticky; top: 88px; }.panel-title { display: flex; align-items: center; gap: 9px; margin-bottom: 20px; color: #475467; }.panel-title h2 { margin: 0; font-size: 16px; color: #344054; }.preview-title { justify-content: space-between; }.preview-title > div { display: flex; align-items: center; gap: 9px; }
+.export-option { width: 100%; min-height: 78px; display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; text-align: left; cursor: pointer; }.export-option:hover { border-color: #98a2b3; }.export-option.selected { border: 2px solid #111827; padding: 11px 13px; }.option-icon { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 8px; font-size: 20px; }.blue-soft { color: #3b82f6; background: #eff6ff; }.red-soft { color: #ef4444; background: #fef2f2; }.yellow-soft { color: #f59e0b; background: #fffbeb; }.purple-soft { color: #8b5cf6; background: #f5f3ff; }.option-copy { flex: 1; min-width: 0; }.option-copy strong, .option-copy small { display: block; }.option-copy strong { color: #101828; font-size: 15px; }.option-copy small { margin-top: 4px; color: #98a2b3; font-size: 12px; }.selected-icon { color: #111827; font-size: 18px; }
+.export-settings { margin: 22px 0; padding: 16px; background: #f9fafb; border-radius: 8px; }.export-settings label > span { display: block; margin-bottom: 7px; color: #475467; font-size: 13px; }.switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; }.switch-row > span { margin: 0 !important; }.export-button { width: 100%; height: 44px; }
+.preview-column { display: grid; gap: 24px; }.preview-panel { padding: 24px; }.ready-chip { padding: 4px 9px; border-radius: 6px; color: #027a48; background: #ecfdf3; font-size: 12px; font-weight: 650; }.document-preview { height: 520px; overflow-y: auto; padding: 18px; background: #f9fafb; border-radius: 8px; }.paper-page { min-height: 620px; padding: 34px 42px; background: #fff; border: 1px solid #e4e7ec; box-shadow: 0 1px 3px rgba(16,24,40,.05); color: #475467; }.paper-page h3 { margin: 0; text-align: center; color: #101828; font-size: 20px; }.paper-school { margin: 8px 0 22px; text-align: center; color: #98a2b3; }.paper-divider { height: 1px; background: #e4e7ec; margin-bottom: 18px; }.paper-page h4 { margin: 18px 0 8px; color: #101828; font-size: 16px; }.paper-page p { margin: 0; font-size: 14px; line-height: 1.9; }.correction-note { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 12px; color: #039855; background: #ecfdf3; border-radius: 7px; font-size: 13px; }
+.summary-panel { padding: 24px; }.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }.summary-grid > div { min-height: 92px; display: grid; place-content: center; gap: 7px; text-align: center; background: #f9fafb; border-radius: 8px; }.summary-grid strong { font-size: 25px; }.summary-grid span { color: #98a2b3; font-size: 12px; }.bottom-actions { display: flex; justify-content: center; gap: 10px; margin-top: 28px; }
+@media (max-width: 980px) { .export-grid { grid-template-columns: 1fr; }.options-panel { position: static; }.stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .export-view { padding: 32px 16px 56px; }.export-heading h1 { font-size: 34px; }.export-heading > p:last-child { font-size: 14px; }.stats-grid { gap: 10px; }.stat-tile { min-height: 100px; }.export-grid { gap: 16px; }.options-panel, .preview-panel, .summary-panel { padding: 16px; }.document-preview { height: 440px; padding: 10px; }.paper-page { padding: 24px 20px; }.summary-grid { grid-template-columns: repeat(2, 1fr); } }
 </style>

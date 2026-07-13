@@ -7,13 +7,13 @@
 
 :root {
   /* —— 品牌色 —— */
-  --color-primary: #4F46E5;        /* 靛蓝 Indigo-600，主行动色 */
-  --color-primary-hover: #4338CA;  /* Indigo-700 */
-  --color-primary-active: #3730A3; /* Indigo-800 */
-  --color-primary-soft: #EEF2FF;   /* Indigo-50，浅底/选中态 */
-  --color-primary-ring: rgba(79, 70, 229, 0.18);
-  --accent-color: #0EA5E9;         /* 天蓝 Sky-500，点缀 */
-  --brand-color: #1A365D;          /* 沿用旧变量名，赋值为深靛蓝，避免破坏引用 */
+  --color-primary: #111827;
+  --color-primary-hover: #1F2937;
+  --color-primary-active: #030712;
+  --color-primary-soft: #F2F4F7;
+  --color-primary-ring: rgba(17, 24, 39, 0.14);
+  --accent-color: #3B82F6;
+  --brand-color: #111827;
 
   /* —— 语义功能色 —— */
   --success-color: #10B981;
@@ -26,7 +26,7 @@
   --info-soft: #F0F9FF;
 
   /* —— 中性灰阶 (Slate) —— */
-  --bg-canvas: #F8FAFC;    /* Slate-50 页面底色 */
+  --bg-canvas: #F5F7FA;
   --bg-card: #FFFFFF;
   --bg-muted: #F1F5F9;     /* Slate-100 */
   --bg-subtle: #F8FAFC;
@@ -38,16 +38,16 @@
   --border-strong: #CBD5E1;/* Slate-300 */
 
   /* —— 圆角统一(告别 4/8/16/999 混用) —— */
-  --radius-sm: 8px;
-  --radius-md: 10px;    /* 按钮 / 输入 / 标签 */
-  --radius-lg: 14px;    /* 小卡片 */
-  --radius-xl: 16px;    /* 主卡片 */
+  --radius-sm: 6px;
+  --radius-md: 7px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
   --radius-pill: 999px;
   /* 兼容旧变量名 */
-  --border-radius-sm: 8px;
-  --border-radius-md: 10px;
-  --border-radius-lg: 14px;
-  --border-radius-xl: 16px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 7px;
+  --border-radius-lg: 8px;
+  --border-radius-xl: 8px;
 
   /* —— 柔和阴影三档 —— */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -55,7 +55,7 @@
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.04);
   --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.08), 0 4px 8px rgba(15, 23, 42, 0.04);
   --shadow-xl: 0 20px 40px rgba(15, 23, 42, 0.10);
-  --shadow-primary: 0 8px 20px rgba(79, 70, 229, 0.18);
+  --shadow-primary: 0 8px 20px rgba(17, 24, 39, 0.14);
   /* 兼容旧变量名 */
   --shadow-hover: var(--shadow-lg);
 
@@ -98,18 +98,18 @@
   --glass-shadow: var(--shadow-md);
   --glass-blur: blur(14px);
   --glass-radius: var(--radius-xl);
-  --primary-gradient: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+  --primary-gradient: #111827;
 
   /* ============================================================
    * Element Plus 变量覆盖 —— 这才是让全站 EP 组件变靛蓝的关键
    * ============================================================ */
-  --el-color-primary: #4F46E5;
-  --el-color-primary-light-3: #7C75EC;
-  --el-color-primary-light-5: #A5A0F2;
-  --el-color-primary-light-7: #CECCF7;
-  --el-color-primary-light-8: #DCDAFA;
-  --el-color-primary-light-9: #EEF2FF;
-  --el-color-primary-dark-2: #3730A3;
+  --el-color-primary: #111827;
+  --el-color-primary-light-3: #4B5563;
+  --el-color-primary-light-5: #9CA3AF;
+  --el-color-primary-light-7: #D1D5DB;
+  --el-color-primary-light-8: #E5E7EB;
+  --el-color-primary-light-9: #F3F4F6;
+  --el-color-primary-dark-2: #030712;
   --el-color-success: #10B981;
   --el-color-warning: #F59E0B;
   --el-color-danger: #EF4444;
@@ -127,9 +127,9 @@
   --el-fill-color: #F8FAFC;
   --el-fill-color-light: #F1F5F9;
   --el-fill-color-blank: #FFFFFF;
-  --el-border-radius-base: 10px;
-  --el-border-radius-small: 8px;
-  --el-border-radius-round: 14px;
+  --el-border-radius-base: 7px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 8px;
   --el-box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.04);
   --el-box-shadow-light: 0 1px 3px rgba(15, 23, 42, 0.06);
   --el-font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -170,7 +170,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: var(--text-strong);
 }
 h1 { font-size: 2.25rem; }
@@ -256,7 +256,7 @@ p { color: var(--text-base); }
 .page-title {
   font-size: 2.25rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--text-strong);
   margin-bottom: 0.5rem;
   /* 兼容：若页面仍用渐变 background-clip，这里给一个靛蓝→深靛蓝 */
@@ -565,62 +565,6 @@ p { color: var(--text-base); }
 }
 
 /* ponytail: visual refresh layer, keep legacy page classes and behavior intact. */
-:root {
-  --color-primary: #ad7a3a;
-  --color-primary-hover: #93632e;
-  --color-primary-active: #765026;
-  --color-primary-soft: #fff4e3;
-  --color-primary-ring: rgba(173, 122, 58, 0.18);
-  --accent-color: #ad7a3a;
-  --bg-canvas: #f7f4ee;
-  --bg-muted: #efe8dc;
-  --bg-subtle: #fbf8f2;
-  --text-strong: #171511;
-  --text-base: #2a2620;
-  --text-muted: #6e6a61;
-  --text-faint: #9a9388;
-  --border-base: #e4d9c8;
-  --border-strong: #d1bfa4;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --border-radius-sm: 6px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 8px;
-  --border-radius-xl: 8px;
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.08);
-  --shadow-xl: 0 20px 44px rgba(15, 23, 42, 0.10);
-  --shadow-primary: 0 10px 22px rgba(114, 73, 26, 0.16);
-  --el-color-primary: #ad7a3a;
-  --el-color-primary-light-3: #c19662;
-  --el-color-primary-light-5: #d6b58b;
-  --el-color-primary-light-7: #e8d3b7;
-  --el-color-primary-light-8: #efdfca;
-  --el-color-primary-light-9: #fff4e3;
-  --el-color-primary-dark-2: #765026;
-  --el-text-color-primary: #171511;
-  --el-text-color-regular: #2a2620;
-  --el-text-color-secondary: #6e6a61;
-  --el-border-color: #e4d9c8;
-  --el-border-color-light: #e4d9c8;
-  --el-border-color-lighter: #efe8dc;
-  --el-bg-color-page: #f7f4ee;
-  --el-fill-color: #fbf8f2;
-  --el-fill-color-light: #efe8dc;
-  --el-border-radius-base: 8px;
-  --el-border-radius-small: 6px;
-  --el-border-radius-round: 8px;
-}
-
-body {
-  background:
-    linear-gradient(180deg, rgba(173, 122, 58, 0.06), rgba(255, 255, 255, 0) 260px),
-    var(--bg-canvas);
-}
 
 h1, h2, h3, h4, h5, h6,
 .page-title {
@@ -659,4 +603,264 @@ h1, h2, h3, h4, h5, h6,
 
 .el-upload-dragger {
   border-width: 1px;
+}
+
+/* Site-wide workbench skin. Keep page behavior; normalize legacy scoped styles. */
+#app {
+  color: var(--text-base);
+  background: var(--bg-canvas);
+}
+
+.main-content > :where(div, main, section),
+.admin-main > :where(div, main, section),
+:where(.login-container, .forgot-password-container, .admin-login-container, .oauth-callback) {
+  background-color: var(--bg-canvas) !important;
+  background-image: none !important;
+}
+
+.main-content > :where(div, main, section),
+.admin-main > :where(div, main, section) {
+  min-height: calc(100vh - 64px);
+}
+
+.main-content *:not(svg):not(path):not(img),
+.admin-main *:not(svg):not(path):not(img) {
+  background-image: none !important;
+}
+
+.main-content :where(.background-decoration, .decoration-circle),
+.admin-main :where(.background-decoration, .decoration-circle) {
+  display: none !important;
+}
+
+.main-content :where(h1, h2, h3, h4),
+.admin-main :where(h1, h2, h3, h4) {
+  color: var(--text-strong) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+}
+
+.main-content :where(.page-header, .hero, .hero-shell),
+.admin-main :where(.page-header, .hero) {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.main-content :where([class$="-card"], [class*="-card "], [class$="-panel"], [class*="-panel "], [class$="-box"], [class*="-box "]),
+.admin-main :where([class$="-card"], [class*="-card "], [class$="-panel"], [class*="-panel "], [class$="-box"], [class*="-box "]) {
+  background-color: var(--bg-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-base) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-sm) !important;
+  backdrop-filter: none !important;
+}
+
+.main-content :where([class$="-card"], [class*="-card "], [class$="-panel"], [class*="-panel "]):hover,
+.admin-main :where([class$="-card"], [class*="-card "], [class$="-panel"], [class*="-panel "]):hover {
+  transform: none !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.main-content :where(.primary-action, .submit-btn, .login-btn, .buy-btn, .export-btn, .confirm-btn),
+.admin-main :where(.primary-action, .submit-btn, .login-btn, .buy-btn, .export-btn, .confirm-btn) {
+  color: #fff !important;
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+}
+
+.main-content :where(.primary-action, .submit-btn, .login-btn, .buy-btn, .export-btn, .confirm-btn):hover,
+.admin-main :where(.primary-action, .submit-btn, .login-btn, .buy-btn, .export-btn, .confirm-btn):hover {
+  background: var(--color-primary-hover) !important;
+  transform: none !important;
+}
+
+.main-content :where(.secondary-action, .text-button, .back-button),
+.admin-main :where(.secondary-action, .text-button, .back-button) {
+  color: var(--text-base) !important;
+  background: var(--bg-card) !important;
+  border-color: var(--border-base) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.main-content :where(.login-box, .forgot-password-box, .callback-card, .result-card),
+:where(.admin-login-container) :where(.login-wrapper, .login-card) {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-base) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-lg) !important;
+  backdrop-filter: none !important;
+}
+
+.main-content :where(.profile-icon, .member-badge, .step-index),
+.admin-main :where(.stat-icon, .icon-wrapper) {
+  background: var(--color-primary) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.main-content .login-logo {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  background: var(--color-primary) !important;
+  border-radius: var(--radius-lg) !important;
+}
+
+.main-content .login-logo .el-icon {
+  color: #fff !important;
+  font-size: 30px !important;
+}
+
+.main-content .login-box {
+  min-height: 0 !important;
+}
+
+.main-content .submit-home {
+  color: var(--text-base) !important;
+  background: var(--bg-canvas) !important;
+}
+
+.main-content .submit-home .eyebrow,
+.main-content .submit-home :where(.text-link, .command-head button, .school-row button) {
+  color: var(--text-muted) !important;
+}
+
+.main-content .submit-home .primary-action {
+  color: #fff !important;
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: none !important;
+}
+
+.main-content .submit-home .secondary-action,
+.main-content .submit-home :where(.text-link, .school-row button) {
+  color: var(--text-base) !important;
+  background: var(--bg-card) !important;
+  border-color: var(--border-base) !important;
+}
+
+.main-content .submit-home :where(.summary-card, .work-panel, .workflow-strip, .command-panel) {
+  background: var(--bg-card) !important;
+  border-color: var(--border-base) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.main-content .submit-home :where(.summary-item, .dropzone, .report-list, .issue-row) {
+  background: var(--bg-subtle) !important;
+  border-color: var(--border-base) !important;
+}
+
+.main-content .submit-home .step-index {
+  border-radius: var(--radius-md) !important;
+}
+
+.main-content .submit-home .hero-copy h1 {
+  font-size: clamp(38px, 4vw, 52px) !important;
+}
+
+.main-content :where(.summary-item, .stat-item, .metric-item, .info-item),
+.admin-main :where(.stat-card, .metric-card, .data-card) {
+  background: var(--bg-subtle) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-base) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.main-content :where(.dropzone, .upload-area, .upload-zone) {
+  background: var(--bg-card) !important;
+  background-image: none !important;
+  border-color: var(--border-strong) !important;
+  border-radius: var(--radius-lg) !important;
+}
+
+.main-content :where(.demo-header, .scv-navbar),
+.admin-main :where(.toolbar, .filter-bar, .operation-content) {
+  background: var(--bg-card) !important;
+  background-image: none !important;
+  border-color: var(--border-base) !important;
+  box-shadow: none !important;
+}
+
+.admin-layout .admin-header,
+.admin-layout .admin-sidebar,
+.admin-layout .admin-footer,
+.admin-layout .tags-view-container {
+  background: var(--bg-card) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.admin-layout .admin-menu :where(.el-menu-item.is-active, .el-sub-menu__title:hover, .el-menu-item:hover) {
+  background: var(--color-primary-soft) !important;
+}
+
+.admin-main .el-table,
+.main-content .el-table {
+  box-shadow: none;
+}
+
+.el-dialog,
+.el-drawer,
+.el-message-box,
+.el-popover.el-popper {
+  border-radius: var(--radius-xl) !important;
+  border: 1px solid var(--border-base) !important;
+}
+
+@media (max-width: 768px) {
+  .main-content > :where(div, main, section),
+  .admin-main > :where(div, main, section) {
+    min-height: auto;
+  }
+
+  .main-content :where(.login-box, .forgot-password-box, .callback-card, .result-card) {
+    width: min(100%, calc(100vw - 32px)) !important;
+  }
+
+  .main-content .demo-root .header-inner {
+    height: 60px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .main-content .demo-root .back-home {
+    width: 32px;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .main-content .demo-root :where(.step-label, .header-right) {
+    display: none;
+  }
+
+  .main-content .demo-root .step-line {
+    width: 16px;
+    margin: 0 3px;
+  }
+
+  .main-content .demo-root .demo-main {
+    width: 100%;
+    padding: 32px 16px 56px;
+  }
+
+  .main-content .demo-root .step-actions {
+    flex-wrap: wrap;
+  }
+
+  .main-content .demo-root .step-actions > button {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
 }

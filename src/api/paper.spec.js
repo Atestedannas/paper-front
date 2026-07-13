@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import request from '../utils/request'
-import { downloadPaperJob, getPaperJob, runPaperJob, uploadPaper } from './paper'
+import { downloadPaperJob, getPaperJob, getPapers, runPaperJob, uploadPaper } from './paper'
 
 vi.mock('../utils/request', () => ({
   default: vi.fn()
@@ -66,6 +66,18 @@ describe('paper api uploads', () => {
       url: '/api/v2/jobs/job-1/download',
       method: 'GET',
       responseType: 'blob'
+    })
+  })
+
+  it('normalizes the paper history response to a list', async () => {
+    const papers = [{ id: 'paper-1', title: 'Thesis' }]
+    request.mockResolvedValue({ papers, total: 1 })
+
+    await expect(getPapers()).resolves.toEqual(papers)
+    expect(request).toHaveBeenCalledWith({
+      url: '/api/v1/papers',
+      method: 'GET',
+      params: undefined
     })
   })
 })
