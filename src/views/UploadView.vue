@@ -111,7 +111,9 @@
               <el-icon><ArrowLeft /></el-icon> 返回探索
             </el-button>
             <div class="selected-uni-info" v-if="selectedUniversity">
-              <span class="uni-badge">{{ selectedUniversity.abbr }}</span>
+              <!-- <span class="uni-badge">{{ selectedUniversity.abbr }}</span> -->
+
+              <span class="uni-badge"></span>
               <h2>{{ selectedUniversity.name }}</h2>
             </div>
             <div class="selected-uni-info" v-else>

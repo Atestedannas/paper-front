@@ -122,12 +122,13 @@ import {
   Menu, Bell, ArrowDown, House, User, Document,
   DataAnalysis, Setting, QuestionFilled,
   Reading, EditPen, ShoppingCart, Money,
-  UserFilled, Timer, Key, Box
+  UserFilled, Timer, Key, Box, Ticket
 } from '@element-plus/icons-vue'
 import { logout } from '../../api/auth'
 import TagsView from '../admin/TagsView.vue'
 import { useUserStore } from '@/stores/user'
 import { resolveAvatarUrl } from '@/utils/avatar'
+import { isSuperAdminByStore } from '@/utils/rbac'
 
 const router = useRouter()
 const route = useRoute()
@@ -162,7 +163,8 @@ const ICON_MAP = {
   Setting,
   QuestionFilled,
   Key,
-  Box
+  Box,
+  Ticket
 }
 
 const resolveMenuIcon = (iconKey) => ICON_MAP[iconKey] || Menu
@@ -175,9 +177,9 @@ const STATIC_ADMIN_MENUS = [
   { name: 'admin-paper-format', path: '/admin/papers/format', meta: { title: '论文格式管理', menu: true, menuGroup: 'content', menuOrder: 30, menuIcon: 'EditPen' } },
   { name: 'admin-templates', path: '/admin/templates', meta: { title: '模板规范库', menu: true, menuGroup: 'content', menuOrder: 35, menuIcon: 'Reading' } },
   { name: 'admin-orders', path: '/admin/orders', meta: { title: '订单管理', menu: true, menuGroup: 'content', menuOrder: 40, menuIcon: 'ShoppingCart' } },
-  { name: 'admin-universities', path: '/admin/universities', meta: { title: '高校管理', menu: true, menuGroup: 'content', menuOrder: 45, menuIcon: 'Reading' } },
   { name: 'admin-stats', path: '/admin/stats', meta: { title: '系统统计', menu: true, menuGroup: 'system', menuOrder: 50, menuIcon: 'DataAnalysis' } },
   { name: 'admin-settings-billing', path: '/admin/settings/billing', meta: { title: '计费策略', menu: true, menuGroup: 'system', menuOrder: 60, menuIcon: 'Money' } },
+  { name: 'admin-promo-codes', path: '/admin/promo-codes', meta: { title: '推广卡密', menu: true, menuGroup: 'system', menuOrder: 65, menuIcon: 'Ticket' } },
   { name: 'admin-settings-profile', path: '/admin/settings/profile', meta: { title: '个人设置', menu: true, menuGroup: 'system', menuOrder: 70, menuIcon: 'UserFilled' } },
   { name: 'admin-settings-logs', path: '/admin/settings/logs', meta: { title: '操作日志', menu: true, menuGroup: 'system', menuOrder: 80, menuIcon: 'Timer' } },
   { name: 'admin-settings-payment', path: '/admin/settings/payment', meta: { title: '支付设置', menu: true, menuGroup: 'system', menuOrder: 90, menuIcon: 'Setting' } },
@@ -250,12 +252,8 @@ const resolveKnownAdminPath = (menu) => {
 const menuRoutes = computed(() => {
   allowlistVersion.value
 
-  // admin / super_admin 直接使用前端完整菜单，不受后端菜单分配限制
-  const roleCodes = userStore.roles.map((r) => (typeof r === 'string' ? r : r?.code || '')).filter(Boolean)
-  const userRole  = userStore.user?.role || ''
-  const isAdminUser = roleCodes.some((c) => ['admin', 'super_admin'].includes(c))
-                   || ['admin', 'super_admin'].includes(userRole)
-  if (isAdminUser) {
+  // 超级管理员使用完整菜单；普通管理员只显示后端授权菜单
+  if (isSuperAdminByStore(userStore)) {
     return STATIC_ADMIN_MENUS.slice().sort((a, b) => (a.meta.menuOrder || 0) - (b.meta.menuOrder || 0))
   }
 
@@ -417,10 +415,10 @@ const handleLogout = async () => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    logout()
-    userStore.logout()
+    await logout()
+    userStore.resetToken()
     ElMessage.success('退出登录成功')
-    router.push('/admin/login')
+    router.replace('/admin/login')
   } catch {
     // ignore
   }

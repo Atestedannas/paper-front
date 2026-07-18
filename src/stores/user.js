@@ -50,9 +50,11 @@ export const useUserStore = defineStore('user', () => {
 
     if (authData.user) {
       user.value = authData.user
+      roles.value = Array.isArray(authData.user.roles) ? authData.user.roles : []
       localStorage.setItem('user', JSON.stringify(authData.user))
     } else {
       user.value = null
+      roles.value = []
       localStorage.removeItem('user')
     }
 
@@ -301,16 +303,6 @@ export const useUserStore = defineStore('user', () => {
     return false
   })
 
-  const normalizeList = (payload) => {
-    if (Array.isArray(payload)) return payload
-    if (Array.isArray(payload?.items)) return payload.items
-    if (Array.isArray(payload?.list)) return payload.list
-    if (Array.isArray(payload?.results)) return payload.results
-    if (Array.isArray(payload?.data)) return payload.data
-    if (Array.isArray(payload?.data?.items)) return payload.data.items
-    return []
-  }
-
   const normalizePermissionCode = (perm) => {
     if (typeof perm === 'string') return perm
     if (!perm || typeof perm !== 'object') return ''
@@ -332,9 +324,6 @@ export const useUserStore = defineStore('user', () => {
       const menusResponse = await (rbacApi.getUserMenuTree ? rbacApi.getUserMenuTree() : Promise.resolve([]))
       console.log('getUserMenuTree 返回:', menusResponse)
       
-      const roleResponse = rbacApi.getUserRoles ? await rbacApi.getUserRoles(user.value.id) : Promise.resolve([])
-      console.log('getUserRoles 返回:', roleResponse)
-
       // 从响应中提取菜单数据（request 拦截器可能已返回 response.data.data，即直接为数组）
       // 注意：不能用 const menus 避免遮蔽外层 ref
       const menuData = Array.isArray(menusResponse)
@@ -342,8 +331,6 @@ export const useUserStore = defineStore('user', () => {
         : (menusResponse?.data ?? menusResponse?.items ?? [])
       console.log('提取的菜单数据:', menuData)
       
-      const roleList = normalizeList(roleResponse)
-
       // 从菜单树中提取所有权限代码
       const extractPermissions = (menuList) => {
         const perms = []
@@ -363,7 +350,6 @@ export const useUserStore = defineStore('user', () => {
       }
 
       permissions.value = extractPermissions(menuData)
-      roles.value = roleList
       menus.value = menuData
       console.log('✅ 用户菜单加载完成:', menus.value)
       console.log('✅ menus.value 赋值后:', menus.value.length)

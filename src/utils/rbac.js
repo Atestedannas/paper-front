@@ -41,7 +41,7 @@ export const hasAllPermissions = (userPermissions, requiredPermissions) => {
 }
 
 export const isSuperAdminByStore = (userStore) => {
-  const roleCodes = normalizeRoleCodes(userStore?.roles)
+  const roleCodes = normalizeRoleCodes([...(userStore?.roles || []), ...(userStore?.user?.roles || [])])
   if (roleCodes.some((code) => SUPER_ADMIN_ROLES.includes(code))) return true
   const userRole = userStore?.user?.role
   return SUPER_ADMIN_ROLES.includes(userRole)
@@ -53,7 +53,7 @@ export const isAdminByUser = (user) => {
 }
 
 export const isAdminByStore = (userStore) => {
-  const roleCodes = normalizeRoleCodes(userStore?.roles)
+  const roleCodes = normalizeRoleCodes([...(userStore?.roles || []), ...(userStore?.user?.roles || [])])
   if (roleCodes.some((code) => ADMIN_ROLES.includes(code))) return true
   const userRole = userStore?.user?.role
   return ADMIN_ROLES.includes(userRole)

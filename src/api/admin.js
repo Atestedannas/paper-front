@@ -292,6 +292,11 @@ const getOrders = async (params = {}) => {
   }
 }
 
+const deleteOrder = (orderId) => request({
+  url: `/api/v1/admin/orders/${orderId}`,
+  method: 'DELETE'
+})
+
 // 获取管理员控制台数据
 const getAdminDashboard = async () => {
   try {
@@ -535,6 +540,7 @@ export {
   batchCheckPapers,
   downloadPaperFile,
   getOrders,
+  deleteOrder,
   getAdminDashboard,
   getSystemStats,
   getPaymentSettings,

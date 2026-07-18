@@ -150,7 +150,7 @@
       
       <!-- 返回登录链接 -->
       <div class="back-link" v-if="currentStep < 4">
-        <el-link type="primary" :underline="false" @click="goToLogin">
+        <el-link type="primary" underline="never" @click="goToLogin">
           <el-icon><ArrowLeft /></el-icon>
           返回登录
         </el-link>

@@ -5,7 +5,9 @@
       v-model="showPaymentDialog"
       :amount="paymentAmount"
       :order-id="orderId"
+      service-type="check_and_fix"
       @payment-success="onPaymentSuccess"
+      @promo-success="onPromoSuccess"
       @payment-cancel="onPaymentCancel"
       @payment-error="onPaymentError"
     />
@@ -190,6 +192,7 @@ const showPaymentDialog = ref(false)
 const paymentAmount = ref(0)
 const isPaid = ref(false)
 const orderId = ref('')
+const promoGrantId = ref('')
 const paperCheckConfig = ref({
   is_paper_check_paid: true,
   max_free_checks: 2,
@@ -208,6 +211,7 @@ const normalizePaymentCheck = (response) => {
   return {
     is_check_free: Boolean(payload.is_check_free),
     price: Number(payload.price ?? payload.amount ?? 0) || 0,
+    payment_required: Boolean(payload.payment_required),
     message: payload.message || ''
   }
 }
@@ -604,14 +608,14 @@ const initiateUpload = async () => {
   try {
     const paymentCheck = await fetchServicePriceFromBackend('check_and_fix');
     
-    if (paymentCheck.is_check_free) {
+    if (paymentCheck.price <= 0) {
       await performUpload()
     } else {
       // 检查是否有已支付但未使用的订单
       try {
         const ordersResp = await getOrders({ page: 1, page_size: 10 })
         const ordersList = ordersResp?.orders || (Array.isArray(ordersResp) ? ordersResp : [])
-        const paidOrder = ordersList.find(o => o.payment_status === 'paid')
+        const paidOrder = ordersList.find(o => o.payment_status === 'paid' && !o.used_at && (!o.service_type || o.service_type === 'check_and_fix'))
         if (paidOrder) {
           ElMessage.success('检测到已支付订单，直接上传...')
           orderId.value = paidOrder.id
@@ -652,6 +656,8 @@ const performUpload = async () => {
   try { 
     const formData = new FormData() 
     formData.append('file', selectedFile.value) 
+    if (promoGrantId.value) formData.append('promo_grant_id', promoGrantId.value)
+    else if (orderId.value) formData.append('order_id', orderId.value)
     
     // 构建配置：优先使用自定义 JSON，其次使用表单配置
     if (!importedTemplateFile.value && !props.templateId) { 
@@ -798,8 +804,16 @@ const checkPaperServicePayment = async (serviceType = 'check_and_fix') => {
 // 支付成功回调
 const onPaymentSuccess = async () => {
   showPaymentDialog.value = false
+  promoGrantId.value = ''
   ElMessage.success('支付成功！开始上传论文...')
   
+  await performUpload()
+}
+
+const onPromoSuccess = async (grant) => {
+  promoGrantId.value = grant?.grant_id || ''
+  showPaymentDialog.value = false
+  ElMessage.success('体验权益已解锁，开始上传论文...')
   await performUpload()
 }
 

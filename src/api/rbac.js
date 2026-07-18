@@ -1,7 +1,10 @@
 import request from '@/utils/request'
 
 const requestWithFallback = (v1Config, fallbackConfig) => {
-  return request(v1Config).catch(() => request(fallbackConfig))
+  return request(v1Config).catch((error) => {
+    if (error.response?.status === 404) return request(fallbackConfig)
+    throw error
+  })
 }
 
 export default {

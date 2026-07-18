@@ -30,6 +30,9 @@ jobs:
         env:
           VITE_BASE_PATH: /
 
+      - name: Verify university management build
+        run: grep -R -q '永久删除所选' dist/assets
+
       - name: Check SSH secret
         run: |
           if [ -z "$SERVER_SSH_KEY" ]; then
@@ -53,3 +56,4 @@ jobs:
             grep -oE '(src|href)="[^"]+"' /opt/paper/index.html || true
             test -f /opt/paper/index.html
             test -d /opt/paper/assets
+            grep -R -q '永久删除所选' /opt/paper/assets

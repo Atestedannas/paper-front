@@ -54,7 +54,7 @@
             <el-form-item>
               <div class="login-form-actions">
                 <el-checkbox v-model="loginForm.remember">记住我</el-checkbox>
-                <el-link type="primary" :underline="false" @click="goToForgotPassword">忘记密码？</el-link>
+                <el-link type="primary" underline="never" @click="goToForgotPassword">忘记密码？</el-link>
               </div>
             </el-form-item>
             
@@ -162,7 +162,11 @@ const route = useRoute()
 const userStore = useUserStore()
 const loginFormRef = ref()
 const loading = ref(false)
-const activeTab = ref('account')
+
+// ==================== 修改点 1：默认选中扫码登录 ====================
+const activeTab = ref('qr')      // 原为 'account'
+// ================================================================
+
 const showPassword = ref(false)
 
 // QR 状态
@@ -328,17 +332,28 @@ onMounted(() => {
   const remembered = localStorage.getItem('remembered_email')
   if (remembered) { loginForm.email = remembered; loginForm.remember = true }
 
-  const provider = 'alipay'
-  if (route.query.tab === 'qr' || route.query.oauth_error) {
-    qrProvider.value = provider
+  // 如果 URL 参数强制指定账号登录，则切回 account（保留原有兼容逻辑）
+  if (route.query.tab === 'account') {
+    activeTab.value = 'account'
+  } else if (route.query.tab === 'qr' || route.query.oauth_error) {
+    // 如果 URL 中携带 tab=qr 或 oauth_error，强制进入扫码（默认已经为 qr，但不影响）
     activeTab.value = 'qr'
+    qrProvider.value = 'alipay'
   }
   if (route.query.oauth_error) {
     ElMessage.warning(String(route.query.oauth_error))
     const { oauth_error, tab, provider: _provider, ...restQuery } = route.query
-    router.replace({ path: '/login', query: { ...restQuery, tab: 'qr', provider } })
+    router.replace({ path: '/login', query: { ...restQuery, tab: 'qr', provider: 'alipay' } })
   }
+
+  // ==================== 修改点 2：默认加载支付宝二维码 ====================
+  // 如果当前选中扫码（默认就是），则加载二维码
+  if (activeTab.value === 'qr') {
+    loadQrCode(qrProvider.value)
+  }
+  // ================================================================
 })
+
 onUnmounted(() => {
   clearQrTimer()
   clearQrPolling()

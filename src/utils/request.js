@@ -2,6 +2,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '../router'
 import tokenManager from './tokenManager'
+import { resolveLoginPath } from './auth-route'
 
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ,
@@ -29,7 +30,7 @@ async function handleTokenRefresh() {
     onRefreshed(null)
     tokenManager.clearTokens()
     localStorage.removeItem('user')
-    router.push('/login')
+    router.replace(resolveLoginPath(window.location.pathname))
     throw error
   }
 }
@@ -65,8 +66,9 @@ request.interceptors.response.use(
   async error => {
     const originalRequest = error.config
     const isLoginRequest = originalRequest?.url === '/api/auth/login'
+    const canRefresh = Boolean(tokenManager.getRefreshToken())
 
-    if (error.response?.status === 401 && !isLoginRequest && !originalRequest._retry) {
+    if (error.response?.status === 401 && !isLoginRequest && canRefresh && !originalRequest?._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           subscribeTokenRefresh((newToken) => {
@@ -101,8 +103,9 @@ request.interceptors.response.use(
             ElMessage.error('登录已过期，请重新登录')
             tokenManager.clearTokens()
             localStorage.removeItem('user')
-            if (router.currentRoute.value.path !== '/login' && router.currentRoute.value.path !== '/admin/login') {
-              router.push('/login')
+            const loginPath = resolveLoginPath(window.location.pathname)
+            if (router.currentRoute.value.path !== loginPath) {
+              router.replace(loginPath)
             }
           }
           break

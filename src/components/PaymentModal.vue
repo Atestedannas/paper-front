@@ -21,7 +21,13 @@
         <span class="amount-value">¥{{ amount }}</span>
       </div>
 
-      <el-radio-group v-model="payChannel" class="pay-channel" @change="onPayChannelChange">
+	  <el-radio-group v-if="allowPromo" v-model="accessMode" class="access-mode" @change="onAccessModeChange">
+		<el-radio-button label="payment">扫码支付</el-radio-button>
+		<el-radio-button label="promo">体验卡密</el-radio-button>
+	  </el-radio-group>
+
+	  <template v-if="accessMode === 'payment'">
+	  <el-radio-group v-model="payChannel" class="pay-channel" @change="onPayChannelChange">
         <el-radio-button label="wechat">微信扫码</el-radio-button>
         <el-radio-button label="alipay">支付宝扫码</el-radio-button>
       </el-radio-group>
@@ -66,12 +72,12 @@
               <p>正在生成支付链接...</p>
             </div>
           </div>
-          <!-- precreate / wap 模式：二维码 -->
-          <div v-else-if="(alipayPayType === 'precreate' || alipayPayType === 'wap') && alipayQrCodeUrl" class="qrcode-wrapper">
+          <!-- precreate 模式：二维码 -->
+          <div v-else-if="alipayPayType === 'precreate' && alipayQrCodeUrl" class="qrcode-wrapper">
             <img :src="alipayQrCodeUrl" alt="支付宝支付二维码" class="qrcode-image" />
           </div>
-          <!-- page 模式：跳转按钮 -->
-          <div v-else-if="alipayPayType === 'page' && alipayPayUrl" class="alipay-page-pay">
+          <!-- page / wap 模式：跳转按钮 -->
+          <div v-else-if="(alipayPayType === 'page' || alipayPayType === 'wap') && alipayPayUrl" class="alipay-page-pay">
             <el-button type="primary" size="large" class="alipay-open-btn" @click="openAlipayPage">
               前往支付宝付款
             </el-button>
@@ -81,16 +87,35 @@
             <p style="color:#909399;font-size:13px">支付链接生成失败，请重试</p>
           </div>
         </div>
-        <p v-if="alipayPayType === 'precreate' || alipayPayType === 'wap'" class="qrcode-tip">请使用支付宝或手机浏览器扫码完成支付</p>
-        <p v-else-if="alipayPayType === 'page'" class="qrcode-tip">完成付款后页面将自动更新状态</p>
+        <p v-if="alipayPayType === 'precreate'" class="qrcode-tip">请使用支付宝扫码完成支付</p>
+        <p v-else-if="alipayPayType === 'page' || alipayPayType === 'wap'" class="qrcode-tip">完成付款后页面将自动更新状态</p>
       </div>
+	  </template>
+
+	  <div v-else class="promo-panel">
+		<el-icon class="promo-icon"><Ticket /></el-icon>
+		<h4>兑换专属体验权益</h4>
+		<p>输入获得的体验卡密，本次论文检查与修改费用将抵扣为 ¥0</p>
+		<el-input
+		  v-model="promoCode"
+		  maxlength="24"
+		  placeholder="LIYI-XXXX-XXXX-XXXX-XXXX"
+		  clearable
+		  @input="normalizePromoInput"
+		  @keyup.enter="redeemCode"
+		/>
+		<el-button type="primary" :loading="redeeming" :disabled="!promoCode.trim()" @click="redeemCode">
+		  立即兑换
+		</el-button>
+	  </div>
     </div>
     
     </template>
     
     <template #footer>
       <div class="payment-footer">
-        <el-button @click="cancelPayment">取消支付</el-button>
+		<el-button @click="cancelPayment">取消</el-button>
+		<template v-if="accessMode === 'payment'">
         <el-button
           v-if="pollingTimedOut && !isPaid"
           type="warning"
@@ -105,6 +130,7 @@
         >
           {{ isPaid ? '支付成功，查看结果' : '等待支付中...' }}
         </el-button>
+		</template>
       </div>
     </template>
   </el-dialog>
@@ -113,8 +139,9 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Loading } from '@element-plus/icons-vue'
+import { Loading, Ticket } from '@element-plus/icons-vue'
 import { createPayment, getOrderStatus } from '../api/order'
+import { redeemPromoCode } from '../api/promo-code'
 
 // 定义 props
 const props = defineProps({
@@ -129,15 +156,26 @@ const props = defineProps({
   orderId: {
     type: String,
     default: ''
+	},
+	serviceType: {
+	  type: String,
+	  default: 'check_and_fix'
+	},
+	allowPromo: {
+	  type: Boolean,
+	  default: true
   }
 })
 
 // 定义 emits
-const emit = defineEmits(['update:modelValue', 'payment-success', 'payment-cancel', 'payment-error'])
+const emit = defineEmits(['update:modelValue', 'payment-success', 'promo-success', 'payment-cancel', 'payment-error'])
 
 // 响应式数据
 const showPaymentDialog = ref(props.modelValue)
 const payChannel = ref('wechat')
+const accessMode = ref('payment')
+const promoCode = ref('')
+const redeeming = ref(false)
 const selectedMethod = ref('')
 const isPaid = ref(false)
 const paymentTimer = ref(null)
@@ -157,6 +195,7 @@ watch(() => props.modelValue, (newVal) => {
   if (newVal) {
     isCompletingPayment.value = false
     resetPayment()
+	accessMode.value = 'payment'
     payChannel.value = 'wechat'
     loadWechatQr()
   }
@@ -196,6 +235,35 @@ const onPayChannelChange = () => {
   else loadAlipayQr()
 }
 
+const onAccessModeChange = () => {
+	if (paymentTimer.value) {
+	  clearInterval(paymentTimer.value)
+	  paymentTimer.value = null
+	}
+	if (accessMode.value === 'payment') loadWechatQr()
+}
+
+const normalizePromoInput = (value) => {
+	promoCode.value = String(value || '').toUpperCase().replace(/[^A-Z0-9-]/g, '')
+}
+
+const redeemCode = async () => {
+	if (!promoCode.value.trim() || redeeming.value) return
+	try {
+	  redeeming.value = true
+	  const grant = await redeemPromoCode(promoCode.value, props.serviceType)
+	  isCompletingPayment.value = true
+	  ElMessage.success('体验权益已解锁')
+	  emit('promo-success', grant)
+	  showPaymentDialog.value = false
+	} catch (error) {
+	  const message = error.response?.data?.message || error.response?.data?.msg || '卡密无效、已过期或次数已用完'
+	  ElMessage.error(message)
+	} finally {
+	  redeeming.value = false
+	}
+}
+
 const loadWechatQr = async () => {
   if (selectedMethod.value === 'wechat' && wechatQrCodeUrl.value) {
     startPaymentPolling()
@@ -209,6 +277,8 @@ const loadWechatQr = async () => {
 
   selectedMethod.value = 'wechat'
   isPaid.value = false
+	promoCode.value = ''
+	redeeming.value = false
 
   try {
     wechatLoading.value = true
@@ -242,16 +312,16 @@ const loadAlipayQr = async () => {
 
   try {
     alipayLoading.value = true
-    const paymentResponse = await createPayment(props.orderId, 'alipay')
+    const paymentResponse = await createPayment(props.orderId, 'alipay', 'auto')
     const params = paymentResponse?.payment_params
     const type = params?.payment_type || 'precreate'
     alipayPayType.value = type
 
-    if (type === 'precreate' || type === 'wap') {
+    if (type === 'precreate') {
       const qrCodeUrl = params?.qr_code_url
       if (!qrCodeUrl) throw new Error('支付宝二维码链接为空')
       alipayQrCodeUrl.value = qrCodeUrl
-    } else if (type === 'page') {
+    } else if (type === 'page' || type === 'wap') {
       const payUrl = params?.payment_url
       if (!payUrl) throw new Error('支付宝支付链接为空')
       alipayPayUrl.value = payUrl
@@ -547,6 +617,36 @@ const resetPayment = () => {
   margin-bottom: 16px;
   width: 100%;
 }
+
+.access-mode {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin-bottom: 14px;
+	width: 100%;
+}
+
+.access-mode :deep(.el-radio-button),
+.access-mode :deep(.el-radio-button__inner) {
+	width: 100%;
+}
+
+.promo-panel {
+	display: grid;
+	gap: 14px;
+	justify-items: center;
+	padding: 24px 12px 18px;
+}
+
+.promo-icon {
+	font-size: 42px;
+	color: #b97a20;
+}
+
+.promo-panel h4,
+.promo-panel p { margin: 0; }
+.promo-panel p { color: #64748b; font-size: 13px; line-height: 1.6; }
+.promo-panel .el-input { width: 100%; }
+.promo-panel .el-button { width: 100%; height: 42px; }
 
 .alipay-pay-header {
   display: flex;

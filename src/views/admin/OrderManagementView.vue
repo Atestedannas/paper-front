@@ -5,12 +5,30 @@
       <p class="page-subtitle">查看与管理平台订单流转与支付状态</p>
     </div>
     <div class="glass-card" style="padding: 20px;">
-      <el-table :data="orders" stripe v-loading="loading" v-if="orders.length > 0">
+      <div class="order-actions">
+        <el-button :disabled="!orders.length" @click="tableRef?.toggleAllSelection()">全选本页</el-button>
+        <el-button type="danger" :disabled="!selectedOrders.length" @click="deleteSelectedOrders">
+          全部删除（已选 {{ selectedOrders.length }}）
+        </el-button>
+      </div>
+      <el-table
+        ref="tableRef"
+        :data="orders"
+        row-key="id"
+        stripe
+        v-loading="loading"
+        v-if="orders.length > 0"
+        @selection-change="selectedOrders = $event"
+      >
+        <el-table-column type="selection" width="48" />
+        <el-table-column prop="id" label="ID" width="250" show-overflow-tooltip />
         <el-table-column label="订单编号" width="200">
           <template #default="scope">{{ scope.row.order_no }}</template>
         </el-table-column>
         <el-table-column label="用户" width="130">
-          <template #default="scope">{{ scope.row.user?.username || '-' }}</template>
+          <template #default="scope">
+            {{ scope.row.user?.username || scope.row.user?.email || scope.row.user_id || '-' }}
+          </template>
         </el-table-column>
         <el-table-column label="会员等级/服务" width="130">
           <template #default="scope">
@@ -54,7 +72,7 @@
             <div class="op-btns">
               <el-button type="primary" size="small">详情</el-button>
               <el-button type="warning" size="small" :disabled="scope.row.payment_status !== 'pending'">标记已支付</el-button>
-              <el-button type="danger" size="small">取消</el-button>
+              <el-button type="danger" size="small" @click="deleteOrders([scope.row])">删除</el-button>
               <el-button type="info" size="small">导出</el-button>
             </div>
           </template>
@@ -80,13 +98,16 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getOrders as apiGetOrders } from '../../api/admin'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { deleteOrder as apiDeleteOrder, getOrders as apiGetOrders } from '../../api/admin'
 
 const orders = ref([])
 const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const tableRef = ref()
+const selectedOrders = ref([])
 
 // 支付状态
 const payStatusType = (s) => ({ paid: 'success', pending: 'warning', cancelled: 'info', refunded: 'warning', failed: 'danger' }[s] || 'info')
@@ -119,6 +140,20 @@ const loadOrders = async () => {
 const handleSizeChange = (val) => { pageSize.value = val; currentPage.value = 1; loadOrders() }
 const handleCurrentChange = (val) => { currentPage.value = val; loadOrders() }
 
+const deleteOrders = async (rows) => {
+  try {
+    await ElMessageBox.confirm(`确定永久删除 ${rows.length} 条订单吗？此操作会直接删除数据库记录。`, '确认删除', { type: 'warning' })
+    await Promise.all(rows.map(row => apiDeleteOrder(row.id)))
+    ElMessage.success('订单已永久删除')
+    if (rows.length === orders.value.length && currentPage.value > 1) currentPage.value--
+    await loadOrders()
+  } catch (error) {
+    if (error !== 'cancel' && error?.message !== 'cancel') ElMessage.error('删除订单失败')
+  }
+}
+
+const deleteSelectedOrders = () => deleteOrders(selectedOrders.value)
+
 onMounted(loadOrders)
 </script>
 
@@ -126,6 +161,7 @@ onMounted(loadOrders)
 .page-header { margin-bottom: 16px; }
 .page-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; color: #1e293b; }
 .page-subtitle { margin: 0; color: #64748b; }
+.order-actions { display:flex; justify-content:flex-end; gap:8px; margin-bottom:12px; }
 .op-btns { display:flex; align-items:center; gap:8px; flex-wrap:nowrap; }
 :deep(.col-ops .cell){ white-space:nowrap; }
 .op-btns :deep(.el-button){ padding:6px 10px; }

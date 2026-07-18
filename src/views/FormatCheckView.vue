@@ -174,6 +174,7 @@
       :paper-title="paperInfo?.title || '未命名论文'"
       :amount="paymentAmount"
       :payment-description="paymentDescription"
+	  :allow-promo="false"
       @payment-success="handlePaymentSuccess"
       @payment-cancel="paymentModalVisible = false"
       @payment-error="handlePaymentError"

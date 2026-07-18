@@ -231,7 +231,6 @@ const filterResourceType = ref('')
 const filterMethod = ref('')
 const currentPage = ref(1)
 const pageSize = ref(20)
-const total = ref(0)
 
 const dialogVisible = ref(false)
 const isEdit = ref(false)
@@ -266,7 +265,7 @@ const detailDrawerVisible = ref(false)
 const selectedPermission = ref(null)
 const permissionRoles = ref([])
 
-const filteredPermissions = computed(() => {
+const matchingPermissions = computed(() => {
   if (!permissions.value.length) return []
   return permissions.value.filter(p => {
     const matchesSearch = !searchQuery.value ||
@@ -280,12 +279,17 @@ const filteredPermissions = computed(() => {
   })
 })
 
+const total = computed(() => matchingPermissions.value.length)
+const filteredPermissions = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return matchingPermissions.value.slice(start, start + pageSize.value)
+})
+
 const loadPermissions = async () => {
   try {
     loading.value = true
-    const res = await rbacApi.getPermissions({ page: currentPage.value, page_size: pageSize.value })
+    const res = await rbacApi.getPermissions()
     permissions.value = res?.items || res || []
-    total.value = res?.total || permissions.value.length
   } catch (e) {
     ElMessage.error('加载权限列表失败')
   } finally {
@@ -303,12 +307,11 @@ const handleFilter = () => {
 
 const handleSizeChange = (newSize) => {
   pageSize.value = newSize
-  loadPermissions()
+  currentPage.value = 1
 }
 
 const handleCurrentChange = (newPage) => {
   currentPage.value = newPage
-  loadPermissions()
 }
 
 const getResourceTypeTag = (type) => {

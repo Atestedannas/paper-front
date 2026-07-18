@@ -64,13 +64,14 @@ describe('user store oauth session', () => {
       refresh_token: 'refresh-1',
       token_type: 'Bearer',
       expires_in: 7200,
-      user: { id: 7, email: 'ali@example.com' }
+      user: { id: 7, email: 'ali@example.com', roles: [{ code: 'super_admin' }] }
     }
 
     store.setAuthSession(result)
 
     expect(store.token).toBe('access-1')
     expect(store.user).toEqual(result.user)
+    expect(store.roles).toEqual([{ code: 'super_admin' }])
     expect(localStorage.getItem('token')).toBe('access-1')
     expect(localStorage.getItem('user')).toBe(JSON.stringify(result.user))
     expect(tokenManager.setTokens).toHaveBeenCalledWith('access-1', 'refresh-1', 'Bearer', 7200)
@@ -92,5 +93,16 @@ describe('user store oauth session', () => {
     expect(rbacApi.getUserMenuTree).not.toHaveBeenCalled()
     expect(rbacApi.getUserRoles).not.toHaveBeenCalled()
     expect(store.permissionLoaded).toBe(false)
+  })
+
+  it('loads route permissions from menus without requesting user roles', async () => {
+    rbacApi.getUserMenuTree.mockResolvedValue([{ permission: 'billing:manage' }])
+    const store = useUserStore()
+    store.setUser({ id: 'admin-1', role: 'admin' })
+
+    await store.loadUserPermissions()
+
+    expect(store.permissions).toEqual(['billing:manage'])
+    expect(rbacApi.getUserRoles).not.toHaveBeenCalled()
   })
 })

@@ -153,7 +153,7 @@
           <template #header>
             <div class="card-header">
               <h3>最近注册用户</h3>
-              <el-link type="primary" :underline="false" @click="$router.push('/admin/users')">
+              <el-link type="primary" underline="never" @click="$router.push('/admin/users')">
                 查看全部
               </el-link>
             </div>
@@ -194,7 +194,7 @@
           <template #header>
             <div class="card-header">
               <h3>最近提交论文</h3>
-              <el-link type="primary" :underline="false" @click="$router.push('/admin/papers')">
+              <el-link type="primary" underline="never" @click="$router.push('/admin/papers')">
                 查看全部
               </el-link>
             </div>

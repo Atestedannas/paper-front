@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import request from '../utils/request'
-import { adminLogin } from './admin'
+import { adminLogin, deleteOrder, getOrders } from './admin'
 
 vi.mock('../utils/request', () => ({
   default: vi.fn()
@@ -30,6 +30,23 @@ describe('admin api', () => {
         email: 'admin@example.com',
         password: 'secret123'
       }
+    })
+  })
+
+  it('passes pagination and permanently deletes an order', async () => {
+    request.mockResolvedValue({ items: [], total: 0 })
+
+    await getOrders({ page: 2, page_size: 20 })
+    await deleteOrder('order-id')
+
+    expect(request).toHaveBeenNthCalledWith(1, {
+      url: '/api/v1/admin/orders',
+      method: 'GET',
+      params: { page: 2, page_size: 20 }
+    })
+    expect(request).toHaveBeenNthCalledWith(2, {
+      url: '/api/v1/admin/orders/order-id',
+      method: 'DELETE'
     })
   })
 })

@@ -30,9 +30,17 @@
               <el-option label="综合" value="综合" />
             </el-select>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="8">
             <el-button type="primary" @click="loadUniversities">搜索</el-button>
             <el-button @click="resetFilters">重置</el-button>
+            <el-button
+              type="danger"
+              :disabled="selectedUniversities.length === 0"
+              :loading="batchDeleting"
+              @click="deleteSelectedUniversities"
+            >
+              永久删除所选{{ selectedUniversities.length ? ` (${selectedUniversities.length})` : '' }}
+            </el-button>
           </el-col>
         </el-row>
       </div>
@@ -43,7 +51,9 @@
           v-loading="loading"
           style="width: 100%"
           @row-click="handleRowClick"
+          @selection-change="handleSelectionChange"
         >
+          <el-table-column type="selection" width="48" />
           <el-table-column prop="id" label="ID" width="80" />
           <el-table-column prop="name" label="高校名称" min-width="150" />
           <el-table-column prop="document_type" label="论文类型" width="110">
@@ -144,17 +154,28 @@
                   </div>
                 </div>
                 <div class="preview-content" v-loading="previewLoading">
+                  <el-alert
+                    v-if="previewError"
+                    class="preview-error"
+                    type="error"
+                    :title="previewError"
+                    :closable="false"
+                    show-icon
+                  />
                   <div
-                    v-if="previewType === 'docx'"
+                    v-show="previewType === 'docx' && !previewError"
                     ref="docxPreviewRef"
                     class="docx-preview-area"
                   />
                   <iframe
-                    v-else-if="previewType === 'pdf'"
+                    v-if="previewType === 'pdf' && pdfPreviewUrl && !previewError"
                     :src="pdfPreviewUrl"
                     class="pdf-preview-frame"
                   />
-                  <el-empty v-else description="暂无预览文件" />
+                  <el-empty
+                    v-if="!previewLoading && !previewError && !hasCurrentPreviewFile"
+                    description="该高校没有可预览的模板文件"
+                  />
                 </div>
               </div>
 
@@ -320,7 +341,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { debounce } from 'lodash-es'
 import { renderAsync } from 'docx-preview'
@@ -373,10 +394,13 @@ const filterSubject = ref('')
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const selectedUniversities = ref<any[]>([])
+const batchDeleting = ref(false)
 const detailDialogVisible = ref(false)
 const selectedUniversity = ref<any>(null)
 const activeTab = ref('editor')
 const previewLoading = ref(false)
+const previewError = ref('')
 const previewType = ref('docx')
 const pdfPreviewUrl = ref('')
 const docxPreviewRef = ref<HTMLElement | null>(null)
@@ -386,6 +410,13 @@ const jsonContent = ref('')
 const smartInput = ref('')
 const smartParsing = ref(false)
 const parseResult = ref<any>(null)
+
+const hasCurrentPreviewFile = computed(() => {
+  if (!selectedUniversity.value) return false
+  return previewType.value === 'docx'
+    ? Boolean(selectedUniversity.value.docx_template_url)
+    : Boolean(selectedUniversity.value.pdf_template_url)
+})
 
 // 修改名称相关
 const renameDialogVisible = ref(false)
@@ -717,6 +748,10 @@ const handleRowClick = (row: any) => {
   openDetailDialog(row)
 }
 
+const handleSelectionChange = (rows: any[]) => {
+  selectedUniversities.value = rows
+}
+
 const openRenameDialog = (row: any) => {
   renameForm.value = {
     id: row.id,
@@ -769,6 +804,34 @@ const deleteUniversity = async (university: any) => {
     if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('永久删除失败')
     }
+  }
+}
+
+const deleteSelectedUniversities = async () => {
+  if (!selectedUniversities.value.length) return
+  const rows = [...selectedUniversities.value]
+  try {
+    await ElMessageBox.confirm(
+      `将永久删除已选择的 ${rows.length} 所高校及其关联模板、检查记录，数据库数据不可恢复。`,
+      '确认批量永久删除',
+      { type: 'error', confirmButtonText: '永久删除', cancelButtonText: '取消' }
+    )
+    batchDeleting.value = true
+    for (const row of rows) {
+      await request({
+        url: `/api/v1/admin/universities/${row.id}`,
+        method: 'DELETE'
+      })
+    }
+    selectedUniversities.value = []
+    ElMessage.success(`已永久删除 ${rows.length} 所高校`)
+    await loadUniversities()
+  } catch (error: any) {
+    if (error !== 'cancel' && error !== 'close') {
+      ElMessage.error('批量永久删除失败，请刷新后重试')
+    }
+  } finally {
+    batchDeleting.value = false
   }
 }
 
@@ -870,14 +933,23 @@ const switchPreview = async (type: string) => {
 const loadTemplatePreview = async (university: any) => {
   if (!university) return
   previewLoading.value = true
+  previewError.value = ''
 
   try {
+    const fileURL = previewType.value === 'docx'
+      ? university.docx_template_url
+      : university.pdf_template_url
+    if (!fileURL) {
+      previewError.value = `该高校没有保存可用的 ${previewType.value.toUpperCase()} 模板文件，请重新上传模板。`
+      return
+    }
     if (previewType.value === 'docx') {
       if (docxPreviewRef.value) {
         docxPreviewRef.value.innerHTML = ''
       }
 
       const blob = await loadTemplateBlob(university, 'docx')
+      await assertValidPreviewBlob(blob, 'docx')
       if (docxPreviewRef.value) {
         await renderAsync(blob, docxPreviewRef.value, null, {
           className: 'docx-preview-content',
@@ -888,13 +960,28 @@ const loadTemplatePreview = async (university: any) => {
       }
     } else if (previewType.value === 'pdf') {
       const blob = await loadTemplateBlob(university, 'pdf')
+      await assertValidPreviewBlob(blob, 'pdf')
       revokePdfPreviewUrl()
       pdfPreviewUrl.value = URL.createObjectURL(blob)
     }
-  } catch (error) {
-    ElMessage.error('预览加载失败')
+  } catch (error: any) {
+    previewError.value = error?.message || '模板预览加载失败'
+    ElMessage.error(previewError.value)
   } finally {
     previewLoading.value = false
+  }
+}
+
+const assertValidPreviewBlob = async (blob: Blob, fileType: string) => {
+  if (!(blob instanceof Blob) || blob.size < 4) {
+    throw new Error('模板接口没有返回有效文件')
+  }
+  const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer())
+  if (fileType === 'docx' && !(signature[0] === 0x50 && signature[1] === 0x4b)) {
+    throw new Error('服务器返回的文件不是有效 DOCX，请重新上传模板')
+  }
+  if (fileType === 'pdf' && String.fromCharCode(...signature) !== '%PDF') {
+    throw new Error('服务器返回的文件不是有效 PDF，请重新上传模板')
   }
 }
 
@@ -1189,6 +1276,10 @@ onBeforeUnmount(revokePdfPreviewUrl)
 .docx-preview-area {
   padding: 20px;
   min-height: 100%;
+}
+
+.preview-error {
+  margin-bottom: 12px;
 }
 
 .pdf-preview-frame {

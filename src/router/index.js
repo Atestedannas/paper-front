@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { canAccessRouteByStore } from '@/utils/rbac'
 import { getRouteRequiredPermissions } from '@/utils/rbac-adapter'
+import { resolveLoginPath } from '@/utils/auth-route'
 
 const HomeView = () => import('../views/HomeView.vue')
 const CorrectionDemoView = () => import('../views/CorrectionDemoView.vue')
@@ -38,6 +39,7 @@ const OperationLogsView = () => import('../views/admin/settings/OperationLogsVie
 const PaymentSettingsView = () => import('../views/admin/settings/PaymentSettingsView.vue')
 const TemplateLibraryView = () => import('../views/admin/templates/TemplateLibraryView.vue')
 const BillingSettingsView = () => import('../views/admin/settings/BillingSettingsView.vue')
+const PromoCodeManagementView = () => import('../views/admin/PromoCodeManagementView.vue')
 
 const SupportContactView = () => import('../views/admin/SupportContactView.vue')
 const RoleManagementView = () => import('../views/admin/settings/RoleManagementView.vue')
@@ -88,6 +90,12 @@ const adminChildren = [
     name: 'admin-settings-billing',
     component: BillingSettingsView,
     meta: { title: '计费策略', menu: true, menuGroup: 'system', menuOrder: 60, menuIcon: 'Money', permission: ['billing:manage'] }
+  },
+  {
+    path: 'promo-codes',
+    name: 'admin-promo-codes',
+    component: PromoCodeManagementView,
+    meta: { title: '推广卡密', menu: true, menuGroup: 'system', menuOrder: 65, menuIcon: 'Ticket', permission: ['promo-code:manage'] }
   },
   {
     path: 'settings/profile',
@@ -165,7 +173,7 @@ const adminChildren = [
 ]
 
 const router = createRouter({
-  history: createWebHistory('/paper-front/'),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
@@ -368,7 +376,7 @@ router.beforeEach(async (to, from, next) => {
 
   const token = localStorage.getItem('token') || localStorage.getItem('access_token')
   if (!token) {
-    const loginPath = to.matched.some((record) => record.meta.requiresAdmin) ? '/admin/login' : '/login'
+    const loginPath = resolveLoginPath(to.path)
     if (to.path !== loginPath) {
       next({ path: loginPath, query: { redirect: to.fullPath } })
       return
@@ -381,7 +389,7 @@ router.beforeEach(async (to, from, next) => {
     try {
       await userStore.getInfo()
     } catch {
-      next({ path: '/login', query: { redirect: to.fullPath } })
+      next({ path: resolveLoginPath(to.path), query: { redirect: to.fullPath } })
       return
     }
   }

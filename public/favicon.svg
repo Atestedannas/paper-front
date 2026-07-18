@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#b9792c"/>
-  <text x="32" y="43" fill="#fff" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="34" font-weight="700" text-anchor="middle">论</text>
-</svg>
+<svg id="logo-preview" width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" class="max-w-full max-h-full drop-shadow-lg"><defs><linearGradient id="gradient" gradientTransform="rotate(90)"><stop offset="0%" stop-color="#7e8da5"/><stop offset="100%" stop-color="#8e71d0"/></linearGradient></defs><style/><circle cx="120" cy="120" r="120" fill="url(#gradient)" class=""/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="48" style="letter-spacing:0px;line-height:1.2;transform-origin:center" class=""><title>论文格式</title>论文格式</text></svg>
