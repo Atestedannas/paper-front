@@ -60,7 +60,7 @@
               <span v-else class="cell-empty">—</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="260">
+          <el-table-column label="操作" width="340">
             <template #default="{ row }">
               <el-button
                 size="small"
@@ -74,6 +74,13 @@
                 @click.stop="openDetailDialog(row)"
               >
                 编辑格式
+              </el-button>
+              <el-button
+                type="danger"
+                size="small"
+                @click.stop="deleteUniversity(row)"
+              >
+                永久删除
               </el-button>
             </template>
           </el-table-column>
@@ -112,6 +119,7 @@
                       <el-button
                         size="small"
                         :type="previewType === 'docx' ? 'primary' : 'default'"
+                        :disabled="!selectedUniversity.docx_template_url"
                         @click="switchPreview('docx')"
                       >
                         DOCX
@@ -119,6 +127,7 @@
                       <el-button
                         size="small"
                         :type="previewType === 'pdf' ? 'primary' : 'default'"
+                        :disabled="!selectedUniversity.pdf_template_url"
                         @click="switchPreview('pdf')"
                       >
                         PDF
@@ -231,6 +240,14 @@
                 >
                   应用 JSON
                 </el-button>
+                <el-button
+                  size="small"
+                  type="primary"
+                  icon="Check"
+                  @click="saveJSON"
+                >
+                  保存 JSON
+                </el-button>
               </div>
               <el-input
                 v-model="jsonContent"
@@ -303,7 +320,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { debounce } from 'lodash-es'
 import { renderAsync } from 'docx-preview'
@@ -735,6 +752,86 @@ const submitRename = async () => {
   }
 }
 
+const deleteUniversity = async (university: any) => {
+  try {
+    await ElMessageBox.confirm(
+      `将永久删除“${university.name}”、关联格式模板及检查记录，数据库数据不可恢复。`,
+      '确认永久删除',
+      { type: 'error', confirmButtonText: '永久删除', cancelButtonText: '取消' }
+    )
+    await request({
+      url: `/api/v1/admin/universities/${university.id}`,
+      method: 'DELETE'
+    })
+    ElMessage.success('高校及关联模板已永久删除')
+    await loadUniversities()
+  } catch (error: any) {
+    if (error !== 'cancel' && error !== 'close') {
+      ElMessage.error('永久删除失败')
+    }
+  }
+}
+
+const styleToEditor = (style: any = {}) => ({
+  font_name: style.font_name,
+  font_size: typeof style.font_size === 'number' ? `${style.font_size}pt` : style.font_size,
+  bold: style.bold,
+  alignment: style.alignment,
+  line_space: style.line_spacing == null ? undefined : String(style.line_spacing),
+  paragraph_space: {
+    before: style.spacing_before == null ? undefined : String(style.spacing_before),
+    after: style.spacing_after == null ? undefined : String(style.spacing_after)
+  },
+  first_line_indent: style.first_line_indent == null ? undefined : `${style.first_line_indent}字符`
+})
+
+const normalizeFormatRequirements = (raw: any): FormatRequirements => {
+  const config: any = FieldMapper.clean(JSON.parse(JSON.stringify(raw || {})))
+
+  if (Array.isArray(config.heading_styles)) {
+    config.headings = Object.fromEntries(
+      config.heading_styles
+        .filter((style: any) => style.level)
+        .map((style: any) => [`level${style.level}`, styleToEditor(style)])
+    )
+    delete config.heading_styles
+  }
+  if (Array.isArray(config.paragraph_styles) && config.paragraph_styles.length) {
+    const body = config.paragraph_styles.find((style: any) => /body|normal|正文/i.test(style.name || '')) || config.paragraph_styles[0]
+    config.body = styleToEditor(body)
+    delete config.paragraph_styles
+  }
+  if (config.page_setup?.margin_top !== undefined) {
+    const page = config.page_setup
+    config.page_setup = {
+      paper_size: page.paper_size || 'A4',
+      orientation: page.orientation || 'portrait',
+      margins: {
+        top: `${page.margin_top}cm`,
+        bottom: `${page.margin_bottom}cm`,
+        left: `${page.margin_left}cm`,
+        right: `${page.margin_right}cm`
+      },
+      header: { distance: `${page.header_distance}cm` },
+      footer: { distance: `${page.footer_distance}cm` }
+    }
+  }
+  if (config.reference_style) {
+    config.references = { content: styleToEditor(config.reference_style) }
+    config.references.content.numbering = config.reference_style.style
+    delete config.reference_style
+  }
+  if (Array.isArray(config.abstract_styles)) {
+    for (const style of config.abstract_styles) {
+      const key = style.type === 'english' ? 'english_abstract' : 'abstract'
+      config[key] = { content: styleToEditor(style) }
+    }
+    delete config.abstract_styles
+  }
+
+  return config as FormatRequirements
+}
+
 const openDetailDialog = async (university: any) => {
   selectedUniversity.value = university
   detailDialogVisible.value = true
@@ -746,7 +843,7 @@ const openDetailDialog = async (university: any) => {
       if (typeof req === 'string') {
         req = JSON.parse(req)
       }
-      formatRequirements.value = FieldMapper.clean(req as FormatRequirements)
+      formatRequirements.value = normalizeFormatRequirements(req)
     } catch (e) {
       formatRequirements.value = JSON.parse(JSON.stringify(defaultFormatConfig)) as FormatRequirements
     }
@@ -755,6 +852,8 @@ const openDetailDialog = async (university: any) => {
   }
 
   jsonContent.value = JSON.stringify(formatRequirements.value, null, 2)
+
+  previewType.value = university.docx_template_url ? 'docx' : (university.pdf_template_url ? 'pdf' : 'docx')
 
   setTimeout(() => {
     loadTemplatePreview(university)
@@ -778,13 +877,7 @@ const loadTemplatePreview = async (university: any) => {
         docxPreviewRef.value.innerHTML = ''
       }
 
-      const templateUrl = constructTemplateUrl(university, 'docx')
-      if (!templateUrl) return
-
-      const response = await fetch(templateUrl)
-      if (!response.ok) throw new Error('获取模板失败')
-
-      const blob = await response.blob()
+      const blob = await loadTemplateBlob(university, 'docx')
       if (docxPreviewRef.value) {
         await renderAsync(blob, docxPreviewRef.value, null, {
           className: 'docx-preview-content',
@@ -794,10 +887,9 @@ const loadTemplatePreview = async (university: any) => {
         })
       }
     } else if (previewType.value === 'pdf') {
-      const templateUrl = constructTemplateUrl(university, 'pdf')
-      if (templateUrl) {
-        pdfPreviewUrl.value = templateUrl
-      }
+      const blob = await loadTemplateBlob(university, 'pdf')
+      revokePdfPreviewUrl()
+      pdfPreviewUrl.value = URL.createObjectURL(blob)
     }
   } catch (error) {
     ElMessage.error('预览加载失败')
@@ -806,34 +898,35 @@ const loadTemplatePreview = async (university: any) => {
   }
 }
 
-const constructTemplateUrl = (university: any, fileType: string) => {
-  if (!university) return null
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || ''
-
-  let url = null
-  if (fileType === 'docx' && university.docx_template_url) {
-    url = university.docx_template_url
-  } else if (fileType === 'pdf' && university.pdf_template_url) {
-    url = university.pdf_template_url
-  } else if (university.file_path) {
-    url = university.file_path
-  }
-
-  if (!url) return null
-
-  if (!url.startsWith('http') && !url.startsWith('//')) {
-    const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl
-    return url.startsWith('/') ? cleanBaseUrl + url : cleanBaseUrl + '/' + url
-  }
-  return url
+const loadTemplateBlob = async (university: any, fileType: string): Promise<Blob> => {
+  const response = await request({
+    url: `/api/v1/admin/universities/${university.id}/template-file`,
+    method: 'GET',
+    params: { type: fileType },
+    responseType: 'blob'
+  })
+  return response.data
 }
 
-const downloadTemplate = () => {
-  if (selectedUniversity.value) {
-    const url = constructTemplateUrl(selectedUniversity.value, 'docx')
-    if (url) {
-      window.open(url, '_blank')
-    }
+const revokePdfPreviewUrl = () => {
+  if (pdfPreviewUrl.value.startsWith('blob:')) {
+    URL.revokeObjectURL(pdfPreviewUrl.value)
+  }
+  pdfPreviewUrl.value = ''
+}
+
+const downloadTemplate = async () => {
+  if (!selectedUniversity.value) return
+  try {
+    const blob = await loadTemplateBlob(selectedUniversity.value, previewType.value)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${selectedUniversity.value.name || 'template'}.${previewType.value}`
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    ElMessage.error('模板下载失败')
   }
 }
 
@@ -919,11 +1012,19 @@ const formatJSON = () => {
 const applyJSON = () => {
   try {
     const parsed = JSON.parse(jsonContent.value)
-    formatRequirements.value = parsed as FormatRequirements
+    formatRequirements.value = normalizeFormatRequirements(parsed)
     validateAll()
     ElMessage.success('JSON 已应用')
+    return true
   } catch {
     ElMessage.error('JSON 格式错误')
+    return false
+  }
+}
+
+const saveJSON = async () => {
+  if (applyJSON()) {
+    await saveFormat()
   }
 }
 
@@ -985,6 +1086,8 @@ const clearSmartInput = () => {
 onMounted(() => {
   loadUniversities()
 })
+
+onBeforeUnmount(revokePdfPreviewUrl)
 </script>
 
 <style scoped>
