@@ -6,6 +6,7 @@
       :amount="paymentAmount"
       :order-id="orderId"
       service-type="check_and_fix"
+      :allow-promo="true"
       @payment-success="onPaymentSuccess"
       @promo-success="onPromoSuccess"
       @payment-cancel="onPaymentCancel"
@@ -608,7 +609,9 @@ const initiateUpload = async () => {
   try {
     const paymentCheck = await fetchServicePriceFromBackend('check_and_fix');
     
-    if (paymentCheck.price <= 0) {
+	if (!paymentCheck.payment_required) {
+		orderId.value = ''
+		promoGrantId.value = ''
       await performUpload()
     } else {
       // 检查是否有已支付但未使用的订单
@@ -787,7 +790,7 @@ const checkPaperServicePayment = async (serviceType = 'check_and_fix') => {
   try {
     const paymentCheck = await fetchServicePriceFromBackend(serviceType)
     return {
-      isPaid: paymentCheck.is_check_free,
+      isPaid: !paymentCheck.payment_required,
       price: paymentCheck.price,
       message: paymentCheck.message
     }
