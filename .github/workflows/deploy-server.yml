@@ -43,17 +43,22 @@ jobs:
           SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
 
       - name: Deploy via SSH
-        uses: easingthemes/ssh-deploy@v4
-        with:
-          SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
-          ARGS: -rlgoDzvc -i --delete
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           REMOTE_HOST: 119.91.157.252
           REMOTE_USER: root
-          TARGET: /opt/paper/
-          SOURCE: dist/
-          SCRIPT_AFTER: |
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/paper_deploy_key
+          chmod 600 ~/.ssh/paper_deploy_key
+          ssh-keyscan -H "$REMOTE_HOST" >> ~/.ssh/known_hosts
+          rsync -rlgoDzvc --delete \
+            -e "ssh -i ~/.ssh/paper_deploy_key" \
+            dist/ "$REMOTE_USER@$REMOTE_HOST:/opt/paper/"
+          ssh -i ~/.ssh/paper_deploy_key "$REMOTE_USER@$REMOTE_HOST" <<'EOF'
             echo "Deployed index asset paths:"
             grep -oE '(src|href)="[^"]+"' /opt/paper/index.html || true
             test -f /opt/paper/index.html
             test -d /opt/paper/assets
             grep -R -q '永久删除所选' /opt/paper/assets
+          EOF
